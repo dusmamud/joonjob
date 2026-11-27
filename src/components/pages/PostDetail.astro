@@ -1,0 +1,263 @@
+---
+/**
+ * PostDetail — shared detail-page template for all 3 locales.
+ * Renders: breadcrumbs (Home / Category / Title), H1, meta line (published
+ * date, category, last date), DeadlineBadge, SummaryTable, markdoc body
+ * (Track A's global .prose), ImportantLinks table, FaqBlock, related posts,
+ * WhatsApp share link.
+ *
+ * JSON-LD: BaseLayout takes an ARRAY of objects (Track D Seo.astro renders
+ * one <script> per object). Built with Track D's builders in
+ * src/lib/jsonld.ts — BlogPosting always; JobPosting when
+ * postType === 'job'; BreadcrumbList; FAQPage when faqs exist.
+ *
+ * JobPosting notes (Google Search Central, verified 2026-11-27):
+ * - description must be a full description and must NOT equal the title:
+ *   when the excerpt is missing (or equals the title) a fuller description
+ *   is composed from the post's own fields instead.
+ * - employmentType comes from Track D's builder (FULL_TIME for job posts);
+ *   the post's applyMode (Online/Offline/Both) is NOT an employmentType
+ *   and is never emitted as one.
+ * - validThrough = lastDate when present; expired posts keep the past
+ *   validThrough, which is how Google is told the posting closed.
+ *
+ * `alternates` (hreflang) is passed in by the route wrapper — only locales
+ * where a published translation of this slug actually exists, and EMPTY on
+ * fallback pages (a noindex page must not take part in hreflang — Google
+ * ignores non-reciprocal / noindex alternates). BaseLayout adds x-default
+ * from the English alternate.
+ * Fallback pages (English content shown for a missing translation) render
+ * with noindex=true and a visible banner.
+ */
+import { render } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import DeadlineBadge from '../DeadlineBadge.astro';
+import SummaryTable from '../SummaryTable.astro';
+import ImportantLinks from '../ImportantLinks.astro';
+import FaqBlock from '../FaqBlock.astro';
+import RelatedPosts from '../RelatedPosts.astro';
+import Reveal from '../Reveal.astro';
+import Icon from '../Icon.astro';
+import {
+  blogPostingJsonLd,
+  jobPostingJsonLd,
+  breadcrumbJsonLd,
+  faqJsonLd,
+} from '../../lib/jsonld';
+import { formatDate, type Locale } from '../../lib/dates';
+import {
+  coverSrc,
+  getCategoryLabel,
+  getSlug,
+  SITE_URL,
+  type Post,
+} from '../../lib/posts';
+import { ui } from '../../lib/ui-strings';
+import { t } from '../../i18n';
+
+interface Props {
+  post: Post;
+  locale: Locale;
+  related: Post[];
+  /** True when the English post is shown because the locale translation is missing. */
+  fallbackNotice: boolean;
+  /** hreflang alternates — only locales with a real published translation. */
+  alternates?: Array<{ locale: Locale; href: string }>;
+}
+
+const { post, locale, related, fallbackNotice, alternates = [] } = Astro.props;
+const { Content } = await render(post);
+
+const d = post.data;
+const slug = getSlug(post);
+const pageUrl = new URL(getRelativeLocaleUrl(locale, `/${slug}/`), SITE_URL).href;
+const categoryHref = getRelativeLocaleUrl(locale, `/category/${d.category}/`);
+const categoryUrl = new URL(categoryHref, SITE_URL).href;
+const homeUrl = new URL(getRelativeLocaleUrl(locale, '/'), SITE_URL).href;
+const shareText = `${d.title} — ${pageUrl}`;
+const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+
+const description = d.excerpt ?? `${d.title} — JoonJob`;
+
+// Seed/demo posts (slug starts with "demo-") get Track A's demo banner.
+const isDemo = slug.startsWith('demo-');
+
+// JobPosting description: full and never equal to the title (Google rule).
+// When there is no usable excerpt, compose one from the post's own fields.
+const jobDescription =
+  d.excerpt && d.excerpt.trim() !== d.title
+    ? d.excerpt
+    : [
+        d.title,
+        d.organization ? `Organization: ${d.organization}.` : '',
+        d.qualification ? `Qualification: ${d.qualification}.` : '',
+        d.vacancies ? `Vacancies: ${d.vacancies}.` : '',
+        d.lastDate ? `Last date: ${formatDate(d.lastDate, locale)}.` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+const jsonLdPost = {
+  title: d.title,
+  slug,
+  excerpt: d.excerpt ?? undefined,
+  organization: d.organization ?? undefined,
+  department: d.department ?? undefined,
+  qualification: d.qualification ?? undefined,
+  location: d.location ?? undefined,
+  category: d.category,
+  publishedAt: d.publishedAt,
+  lastDate: d.lastDate ?? undefined,
+  examDate: d.examDate ?? undefined,
+  locale,
+  // JSON-LD image URLs must be absolute; coverSrc() returns the
+  // build-relative /_astro/... path, so resolve it against the site URL.
+  cover: coverSrc(d.cover)
+    ? new URL(coverSrc(d.cover) as string, SITE_URL).href
+    : null,
+};
+
+const jsonLd = [
+  blogPostingJsonLd(jsonLdPost, locale, pageUrl),
+  breadcrumbJsonLd([
+    { name: t(locale, 'nav.home'), url: homeUrl },
+    { name: getCategoryLabel(d.category, locale), url: categoryUrl },
+    { name: d.title, url: pageUrl },
+  ]),
+  ...(d.postType === 'job'
+    ? [jobPostingJsonLd({ ...jsonLdPost, excerpt: jobDescription }, locale, pageUrl)]
+    : []),
+  ...(d.faqs && d.faqs.length > 0 ? [faqJsonLd(d.faqs)] : []),
+];
+---
+
+<BaseLayout
+  title={`${d.title} — JoonJob`}
+  description={description}
+  locale={locale}
+  contentLocale={fallbackNotice ? 'en' : locale}
+  alternates={alternates}
+  noindex={fallbackNotice}
+  jsonLd={jsonLd}
+>
+  <Reveal />
+
+  <Breadcrumbs
+    locale={locale}
+    items={[
+      { label: getCategoryLabel(d.category, locale), href: categoryHref },
+      { label: d.title },
+    ]}
+  />
+
+  {
+    fallbackNotice && (
+      <p class="fallback-banner reveal" role="note">
+        {ui(locale, 'translationNotice')}
+      </p>
+    )
+  }
+
+  {
+    isDemo && (
+      <p class="demo-banner reveal" role="note">
+        {t(locale, 'common.demoNotice')}
+      </p>
+    )
+  }
+
+  <article class="post-detail reveal">
+    <h1>{d.title}</h1>
+    <p class="meta">
+      <span class="meta__item">
+        <Icon name="calendar" size={14} />
+        <time datetime={d.publishedAt.toISOString()}>
+          {ui(locale, 'published')} {formatDate(d.publishedAt, locale)}
+        </time>
+      </span>
+      <span aria-hidden="true">·</span>
+      <a href={categoryHref}>{getCategoryLabel(d.category, locale)}</a>
+      {
+        d.lastDate && (
+          <>
+            <span aria-hidden="true">·</span>
+            <DeadlineBadge lastDate={d.lastDate} locale={locale} />
+          </>
+        )
+      }
+    </p>
+
+    <SummaryTable post={post} locale={locale} />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <ImportantLinks links={d.importantLinks ?? []} locale={locale} />
+    <FaqBlock faqs={d.faqs ?? []} locale={locale} />
+
+    <p class="share">
+      <a class="btn-whatsapp" href={whatsappHref} target="_blank" rel="noopener">
+        <Icon name="share" size={16} />
+        {ui(locale, 'shareOnWhatsApp')}
+      </a>
+    </p>
+
+    <RelatedPosts posts={related} locale={locale} />
+  </article>
+</BaseLayout>
+
+<style>
+  .fallback-banner {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    margin: 0 0 1.25rem;
+  }
+  .demo-banner {
+    background: #fde7e7;
+    border: 1px solid #fecaca;
+    color: #991919;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    margin: 0 0 1.25rem;
+  }
+  .post-detail h1 {
+    font-size: 1.6rem;
+    line-height: 1.3;
+    margin: 0 0 0.5rem;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    color: #71717a;
+    font-size: 0.88rem;
+    margin: 0 0 0.5rem;
+  }
+  .meta__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .meta a {
+    color: #dc2626;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .meta a:hover {
+    color: #991919;
+    text-decoration: underline;
+  }
+  .share {
+    margin: 2rem 0 0;
+  }
+</style>

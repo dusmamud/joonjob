@@ -1,0 +1,43 @@
+---
+/**
+ * RelatedPosts — "Related posts" grid at the bottom of a detail page.
+ * Reuses PostCard (with reveal stagger). Renders nothing when empty.
+ * Uses Track A's global .post-grid.
+ */
+import type { Locale } from '../lib/dates';
+import type { Post } from '../lib/posts';
+import PostCard from './PostCard.astro';
+import { t } from '../i18n';
+
+interface Props {
+  posts: Post[];
+  locale: Locale;
+}
+
+const { posts, locale } = Astro.props;
+---
+
+{
+  posts.length > 0 && (
+    <section class="related-posts reveal" aria-labelledby="related-posts-heading">
+      <h2 id="related-posts-heading">{t(locale, 'post.relatedPosts')}</h2>
+      <div class="post-grid">
+        {posts.map((post, i) => (
+          <PostCard post={post} locale={locale} index={i} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .related-posts {
+    margin: 2.5rem 0 1rem;
+  }
+  .related-posts h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #dc2626;
+  }
+</style>

@@ -1,0 +1,194 @@
+---
+/**
+ * CategoryPage — shared category listing template for all 3 locales.
+ * 12 posts per page, PostCard grid, numbered pagination.
+ *
+ * TRACK D FILTERS CONTRACT (must not change): the grid has id="post-list"
+ * and every PostCard carries the data-* attributes Filters reads. The
+ * `posts` prop is mapped to Track D's JoonJobPost shape before it is passed
+ * to <Filters>.
+ *
+ * Pagination (verified against current best practice, 2026-11-27):
+ * - Google retired rel=prev/next as an indexing signal in 2019, but the
+ *   attributes are still valid HTML, still used by Bing and for a11y /
+ *   prefetching — so prev/next keep rel="prev"/rel="next" on plain <a>
+ *   links in the pagination nav (BaseLayout has no head slot for <link>).
+ * - Every paginated page stands on its own: unique title ("… — Page N")
+ *   and self-canonical (BaseLayout, from Astro.url). Page 1 is never
+ *   served at /page/1/ — the [page] route only generates pages >= 2.
+ * - Paginated pages are NOT noindexed.
+ */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../PostCard.astro';
+import Filters from '../Filters.astro';
+import Reveal from '../Reveal.astro';
+import {
+  getCategoryLabel,
+  SITE_URL,
+  toFilterPost,
+  type Post,
+} from '../../lib/posts';
+import type { Locale } from '../../lib/dates';
+import { ui } from '../../lib/ui-strings';
+import { t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+  category: string;
+  /** The posts for this page only (already sliced to 12). */
+  posts: Post[];
+  page: number;
+  totalPages: number;
+  /** hreflang alternates, passed in by the wrapper (only locales where this
+   * category has published posts). Defaults to the current locale only. */
+  alternates?: Array<{ locale: Locale; href: string }>;
+}
+
+const { locale, category, posts, page, totalPages } = Astro.props;
+const label = getCategoryLabel(category, locale);
+
+const basePath = `/category/${category}/`;
+const pagePath = (n: number) =>
+  n <= 1 ? basePath : `/category/${category}/page/${n}/`;
+const pageUrl = (n: number) => getRelativeLocaleUrl(locale, pagePath(n));
+
+const title =
+  page > 1
+    ? `${label} — ${ui(locale, 'page')} ${page} — JoonJob`
+    : `${label} — JoonJob`;
+const description = `${label} | ${t(locale, 'site.tagline')}`;
+
+const alternates = Astro.props.alternates ?? [
+  { locale, href: new URL(pageUrl(1), SITE_URL).href },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${label} — JoonJob`,
+    url: new URL(pageUrl(page), SITE_URL).href,
+    inLanguage: locale,
+    isPartOf: { '@type': 'WebSite', name: 'JoonJob', url: SITE_URL },
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale={locale}
+  contentLocale={locale}
+  alternates={alternates}
+  jsonLd={jsonLd}
+>
+  <Reveal />
+
+  <h1 class="category-title reveal">{label}</h1>
+
+  {posts.length > 0 && <Filters posts={posts.map(toFilterPost)} locale={locale} />}
+
+  {
+    posts.length === 0 ? (
+      <p class="empty reveal">{ui(locale, 'noPostsFound')}</p>
+    ) : (
+      <div class="post-grid" id="post-list">
+        {posts.map((post, i) => (
+          <PostCard post={post} locale={locale} index={i} />
+        ))}
+      </div>
+    )
+  }
+
+  {
+    totalPages > 1 && (
+      <nav class="pagination reveal" aria-label={ui(locale, 'pagination')}>
+        {page > 1 && (
+          <a class="pagination__link" rel="prev" href={pageUrl(page - 1)}>
+            ← {ui(locale, 'previous')}
+          </a>
+        )}
+        <span class="pagination__pages">
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) =>
+            n === page ? (
+              <span class="pagination__current" aria-current="page">
+                {n}
+              </span>
+            ) : (
+              <a class="pagination__link" href={pageUrl(n)}>
+                {n}
+              </a>
+            ),
+          )}
+        </span>
+        {page < totalPages && (
+          <a class="pagination__link" rel="next" href={pageUrl(page + 1)}>
+            {ui(locale, 'next')} →
+          </a>
+        )}
+      </nav>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .category-title {
+    font-size: 1.6rem;
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #dc2626;
+  }
+  .empty {
+    color: #71717a;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin: 0;
+  }
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 2rem 0 1rem;
+  }
+  .pagination__pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+  }
+  .pagination__link {
+    display: inline-block;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    color: #dc2626;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.375rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .pagination__link:hover {
+    background: #fde7e7;
+    border-color: #fecaca;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  .pagination__link:active {
+    transform: translateY(0) scale(0.97);
+  }
+  .pagination__current {
+    display: inline-block;
+    background: #dc2626;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.375rem;
+  }
+</style>

@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SearchBox from '../../components/SearchBox.astro';
+import Reveal from '../../components/Reveal.astro';
+import { t } from '../../i18n';
+
+const locale = 'hi' as const;
+---
+
+<BaseLayout
+  title={`${t(locale, 'search.title')} — JoonJob`}
+  description={t(locale, 'search.title')}
+  locale={locale}
+  contentLocale={locale}
+  noindex
+>
+  <Reveal />
+
+  <h1 class="search-title reveal">{t(locale, 'search.title')}</h1>
+
+  {/*
+    Loading skeleton: shown while Pagefind loads / searches. Track D's
+    SearchBox writes results into [data-search-results]; the script below
+    hides the skeleton as soon as that container gains content, so the
+    skeleton never lingers and never needs to know SearchBox internals.
+    With JS disabled the skeleton stays visible — it is aria-hidden and
+    the form still works (plain GET submit to /search/?q=...).
+  */}
+  <div class="search-skeleton" data-search-skeleton aria-hidden="true">
+    <div class="skeleton" style="height: 1rem; width: 55%"></div>
+    <div class="skeleton" style="height: 1rem; width: 80%"></div>
+    <div class="skeleton" style="height: 1rem; width: 65%"></div>
+  </div>
+
+  <div class="search-mount reveal">
+    <SearchBox locale={locale} />
+  </div>
+
+  <script is:inline>
+    (function () {
+      var box = document.querySelector('[data-search-results]');
+      var skeleton = document.querySelector('[data-search-skeleton]');
+      if (!box || !skeleton) return;
+      // Hide once results render (<ul>), or once the "Searching…" line is
+      // replaced by a final message (no results / index not built / no
+      // query). The loading line is the only one ending in "…".
+      function done() {
+        if (box.querySelector('ul')) return true;
+        var text = (box.textContent || '').trim();
+        return text.length > 0 && text.charAt(text.length - 1) !== '…';
+      }
+      function hide() {
+        skeleton.style.display = 'none';
+      }
+      if (done()) {
+        hide();
+        return;
+      }
+      var observer = new MutationObserver(function () {
+        if (done()) {
+          hide();
+          observer.disconnect();
+        }
+      });
+      observer.observe(box, { childList: true, subtree: true });
+      // Safety net: never leave a skeleton on screen forever.
+      setTimeout(function () {
+        hide();
+        observer.disconnect();
+      }, 5000);
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .search-title {
+    font-size: 1.6rem;
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #dc2626;
+  }
+  .search-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0 0 1.5rem;
+  }
+  .search-mount {
+    margin-bottom: 1rem;
+  }
+</style>

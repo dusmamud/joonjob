@@ -1,0 +1,48 @@
+---
+/**
+ * Deadline badge for a post's last date.
+ * - Expired: solid red badge with a warning icon.
+ * - Closing soon (< 7 days left, today included): amber badge with a clock.
+ * - Otherwise: renders nothing (the date itself is shown by the parent).
+ * Uses Track A's global .badge class.
+ */
+import { isExpired, isClosingSoon, formatDate, type Locale } from '../lib/dates';
+import { t } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  lastDate?: Date | null;
+  locale: Locale;
+}
+
+const { lastDate, locale } = Astro.props;
+---
+
+{
+  lastDate && isExpired(lastDate) ? (
+    <span class="badge deadline-badge deadline-badge--expired">
+      <Icon name="warning" size={13} />
+      {t(locale, 'post.expired')} · {formatDate(lastDate, locale)}
+    </span>
+  ) : lastDate && isClosingSoon(lastDate) ? (
+    <span class="badge deadline-badge deadline-badge--soon">
+      <Icon name="clock" size={13} />
+      {t(locale, 'post.closingSoon')} · {formatDate(lastDate, locale)}
+    </span>
+  ) : null
+}
+
+<style>
+  .deadline-badge {
+    white-space: nowrap;
+  }
+  .deadline-badge--expired {
+    background: #dc2626;
+    color: #fff;
+  }
+  .deadline-badge--soon {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+</style>

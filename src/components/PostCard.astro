@@ -1,0 +1,153 @@
+---
+/**
+ * PostCard — grid card for listing pages and the homepage.
+ *
+ * Uses Track A's global classes (.post-card, .post-card-body, .post-meta,
+ * .badge) so the card matches the site design system; only the cover
+ * placeholder and the reveal stagger live here.
+ *
+ * TRACK D FILTERS CONTRACT (must not change): the root <article> carries
+ * data-qualification / data-department / data-location / data-lastdate /
+ * data-published, and the listing container (CategoryPage) has id="post-list".
+ * Filters hides/shows cards by these attributes — without them filtering
+ * silently does nothing.
+ *
+ * Cover: 16:9 via Astro <Image> (WebP, lazy) when the post has one, else a
+ * red placeholder block with the "J" mark (same mark as the header).
+ * Reveal: class="reveal" + optional index-based stagger delay.
+ */
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { formatDate, toISODate, type Locale } from '../lib/dates';
+import { getCategoryLabel, getSlug, type Post } from '../lib/posts';
+import DeadlineBadge from './DeadlineBadge.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: Post;
+  locale: Locale;
+  /** Position in the grid — used for the reveal stagger (capped at 300ms). */
+  index?: number;
+}
+
+const { post, locale, index = 0 } = Astro.props;
+const slug = getSlug(post);
+const href = getRelativeLocaleUrl(locale, `/${slug}/`);
+const delay = Math.min(index * 60, 300);
+---
+
+<article
+  class="post-card reveal"
+  style={`--reveal-delay: ${delay}ms`}
+  data-qualification={post.data.qualification ?? ''}
+  data-department={post.data.department ?? ''}
+  data-location={post.data.location ?? 'Assam'}
+  data-lastdate={toISODate(post.data.lastDate) ?? ''}
+  data-published={toISODate(post.data.publishedAt) ?? ''}
+>
+  <a class="post-card__media" href={href} aria-label={post.data.title}>
+    {
+      post.data.cover ? (
+        <Image
+          src={post.data.cover}
+          alt=""
+          width={640}
+          height={360}
+          format="webp"
+          loading="lazy"
+        />
+      ) : (
+        <span class="post-card__placeholder" aria-hidden="true">
+          J
+        </span>
+      )
+    }
+  </a>
+  <div class="post-card-body">
+    <div class="post-meta">
+      <a
+        class="badge badge-red"
+        href={getRelativeLocaleUrl(locale, `/category/${post.data.category}/`)}
+      >
+        {getCategoryLabel(post.data.category, locale)}
+      </a>
+      <span class="post-card__date">
+        <Icon name="calendar" size={13} />
+        <time datetime={post.data.publishedAt.toISOString()}>
+          {formatDate(post.data.publishedAt, locale)}
+        </time>
+      </span>
+    </div>
+    <h3>
+      <a href={href}>{post.data.title}</a>
+    </h3>
+    {
+      post.data.excerpt && (
+        <p class="post-card__excerpt">{post.data.excerpt}</p>
+      )
+    }
+    {
+      post.data.lastDate && (
+        <p class="post-card__deadline">
+          <DeadlineBadge lastDate={post.data.lastDate} locale={locale} />
+        </p>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  /* Global .post-card handles border/shadow/hover-lift. Only the media
+     area and the small bits below are component-specific. */
+  .post-card__media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: #f4f4f5;
+    overflow: hidden;
+  }
+  .post-card__media img {
+    transition: transform 0.35s ease;
+  }
+  .post-card:hover .post-card__media img {
+    transform: scale(1.04);
+  }
+  .post-card__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: #dc2626;
+    color: #fff;
+    font-size: 3rem;
+    font-weight: 800;
+    font-family: system-ui, sans-serif;
+  }
+  .post-card__date {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .post-card__date svg {
+    flex-shrink: 0;
+  }
+  .post-card__excerpt {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: #52525b;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .post-card__deadline {
+    margin: 0.75rem 0 0;
+  }
+  .badge {
+    text-decoration: none;
+  }
+  .badge:hover {
+    filter: brightness(0.96);
+  }
+</style>

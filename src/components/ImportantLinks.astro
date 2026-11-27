@@ -1,0 +1,93 @@
+---
+/**
+ * ImportantLinks — the "Important Links" table of a detail page.
+ * External links open in a new tab with rel="noopener" and an
+ * external-link icon. A note, when present, is shown in its own column.
+ */
+import type { Locale } from '../lib/dates';
+import { t } from '../i18n';
+import Icon from './Icon.astro';
+
+export interface ImportantLink {
+  label: string;
+  url: string;
+  note?: string;
+}
+
+interface Props {
+  links: ImportantLink[];
+  locale: Locale;
+}
+
+const { links, locale } = Astro.props;
+---
+
+{
+  links.length > 0 && (
+    <section class="important-links" aria-labelledby="important-links-heading">
+      <h2 id="important-links-heading">{t(locale, 'post.importantLinks')}</h2>
+      <div class="table-scroll">
+        <table>
+          <tbody>
+            {links.map((link) => (
+              <tr>
+                <td>
+                  <a href={link.url} target="_blank" rel="noopener">
+                    {link.label}
+                    <Icon name="external-link" size={14} />
+                  </a>
+                </td>
+                {link.note && <td>{link.note}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .important-links {
+    margin: 2rem 0;
+  }
+  .important-links h2 {
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .important-links table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    font-size: 0.95rem;
+  }
+  .important-links td {
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid #e4e4e7;
+    vertical-align: top;
+  }
+  .important-links tr:last-child td {
+    border-bottom: none;
+  }
+  .important-links tr {
+    transition: background-color 0.2s ease;
+  }
+  .important-links tr:hover {
+    background: #fde7e7;
+  }
+  .important-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: #dc2626;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .important-links a:hover {
+    color: #991919;
+    text-decoration: underline;
+  }
+</style>

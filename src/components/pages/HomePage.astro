@@ -1,0 +1,224 @@
+---
+/**
+ * HomePage — shared homepage template for all 3 locales.
+ * Sections in JobAssam order:
+ *  1. Latest Updates — featured published posts, 12, plain link list + H1
+ *  2. Job Updates — category `job`, 12, PostCard grid
+ *  3. Exam Results — category `results`, 12, PostCard grid
+ * Each section uses Track A's global red section bar (.section-bar) +
+ * white "View all" pill (.view-all). Below: a short About blurb
+ * (Track A's footer.about string — already translated in all 3 locales).
+ *
+ * JSON-LD (BaseLayout takes an ARRAY — see Track D Seo.astro): WebSite
+ * (SearchAction target is locale-aware) + a minimal Organization (no logo:
+ * /logo.png does not exist yet, so Track D's organization builder, which
+ * references it, is deliberately NOT used here).
+ * hreflang: the homepage exists in all 3 locales; BaseLayout adds
+ * x-default from the English alternate.
+ */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../PostCard.astro';
+import Reveal from '../Reveal.astro';
+import { websiteJsonLd } from '../../lib/jsonld';
+import { formatDate, type Locale } from '../../lib/dates';
+import { buildAlternates, getSlug, SITE_URL, type Post } from '../../lib/posts';
+import { ui } from '../../lib/ui-strings';
+import { t } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+  posts: Post[];
+}
+
+const { locale, posts } = Astro.props;
+
+const latest = posts.filter((p) => p.data.featured).slice(0, 12);
+const jobs = posts.filter((p) => p.data.category === 'job').slice(0, 12);
+const results = posts.filter((p) => p.data.category === 'results').slice(0, 12);
+
+const title =
+  locale === 'en'
+    ? 'JoonJob — Assam Govt Jobs, Admit Cards, Results & More'
+    : locale === 'hi'
+      ? 'JoonJob — असम सरकारी नौकरी, एडमिट कार्ड, परिणाम और अधिक'
+      : 'JoonJob — অসম চৰকাৰী চাকৰি, এডমিট কাৰ্ড, ফলাফল আৰু অধিক';
+const description = t(locale, 'footer.about');
+
+// hreflang alternates: the homepage exists in all 3 locales.
+const alternates = buildAlternates(
+  (l) => getRelativeLocaleUrl(l, '/'),
+  ['en', 'hi', 'as'],
+);
+
+// Track D's WebSite builder hardcodes the English /search/ target; override
+// it per locale so Hindi/Assamese users land on their own search page.
+const website = websiteJsonLd() as {
+  potentialAction: { target: { urlTemplate: string } };
+  inLanguage: unknown;
+};
+website.potentialAction.target.urlTemplate = `${SITE_URL}${getRelativeLocaleUrl(locale, '/search/')}?q={search_term_string}`;
+website.inLanguage = locale;
+
+const jsonLd = [
+  website,
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'JoonJob',
+    url: `${SITE_URL}/`,
+  },
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  locale={locale}
+  contentLocale={locale}
+  alternates={alternates}
+  jsonLd={jsonLd}
+>
+  <Reveal />
+
+  {/* 1 — Latest Updates: plain link list, H1 lives here */}
+  <section class="home-section reveal" aria-labelledby="latest-updates-heading">
+    <div class="section-bar">
+      <h1 id="latest-updates-heading" class="section-title">
+        {t(locale, 'home.latestUpdates')}
+      </h1>
+    </div>
+    {
+      latest.length === 0 ? (
+        <p class="empty">{ui(locale, 'noPostsFound')}</p>
+      ) : (
+        <ul class="update-list">
+          {latest.map((post) => (
+            <li>
+              <a href={getRelativeLocaleUrl(locale, `/${getSlug(post)}/`)}>
+                <span>{post.data.title}</span>
+                <time datetime={post.data.publishedAt.toISOString()}>
+                  {formatDate(post.data.publishedAt, locale)}
+                </time>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+
+  {/* 2 — Job Updates */}
+  <section class="home-section reveal" aria-labelledby="job-updates-heading">
+    <div class="section-bar">
+      <h2 id="job-updates-heading">{t(locale, 'home.jobUpdates')}</h2>
+      <a class="view-all" href={getRelativeLocaleUrl(locale, '/category/job/')}>
+        {t(locale, 'home.viewAll')}
+      </a>
+    </div>
+    {
+      jobs.length === 0 ? (
+        <p class="empty">{ui(locale, 'noPostsFound')}</p>
+      ) : (
+        <div class="post-grid">
+          {jobs.map((post, i) => (
+            <PostCard post={post} locale={locale} index={i} />
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  {/* 3 — Exam Results */}
+  <section class="home-section reveal" aria-labelledby="exam-results-heading">
+    <div class="section-bar">
+      <h2 id="exam-results-heading">{t(locale, 'home.examResults')}</h2>
+      <a
+        class="view-all"
+        href={getRelativeLocaleUrl(locale, '/category/results/')}
+      >
+        {t(locale, 'home.viewAll')}
+      </a>
+    </div>
+    {
+      results.length === 0 ? (
+        <p class="empty">{ui(locale, 'noPostsFound')}</p>
+      ) : (
+        <div class="post-grid">
+          {results.map((post, i) => (
+            <PostCard post={post} locale={locale} index={i} />
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  {/* About blurb */}
+  <section class="home-about reveal" aria-labelledby="about-heading">
+    <h2 id="about-heading">{ui(locale, 'aboutJoonJob')}</h2>
+    <p>{t(locale, 'footer.about')}</p>
+    <p>
+      <a href={getRelativeLocaleUrl(locale, '/about/')}>
+        {t(locale, 'common.readMore')}
+      </a>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-section {
+    margin-bottom: 2.5rem;
+  }
+  /* Global .section-bar styles the bar; the H1 needs the same treatment
+     as its h2 (global .section-bar h2 rule does not cover h1). */
+  .section-bar .section-title {
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+  /* Global .update-list styles the <a> rows; keep the date pushed right. */
+  .update-list a {
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .update-list time {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: #71717a;
+    white-space: nowrap;
+    margin-left: 1rem;
+  }
+  .empty {
+    color: #71717a;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin: 0;
+  }
+  .home-about {
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.5rem;
+    padding: 1.25rem 1.25rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .home-about h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+  }
+  .home-about p {
+    color: #52525b;
+    line-height: 1.7;
+    margin: 0 0 0.75rem;
+  }
+  .home-about a {
+    color: #dc2626;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .home-about a:hover {
+    color: #991919;
+    text-decoration: underline;
+  }
+</style>

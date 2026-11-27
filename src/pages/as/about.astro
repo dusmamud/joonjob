@@ -1,0 +1,33 @@
+---
+import StaticPage from '../../components/pages/StaticPage.astro';
+import { getStaticPage, SITE_URL } from '../../lib/posts';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { Locale } from '../../lib/dates';
+
+const locale = 'as' as const;
+const found = await getStaticPage('about', locale);
+if (!found) {
+  throw new Error('Static page "about" not found in the pages collection.');
+}
+// hreflang: only locales with a real translation of this page — and NONE
+// on fallback (noindex) pages.
+const alternates = [];
+if (!found.isFallback) {
+  for (const l of ['en', 'hi', 'as'] as Locale[]) {
+    const localized = await getStaticPage('about', l);
+    if (localized && !localized.isFallback) {
+      alternates.push({
+        locale: l,
+        href: new URL(getRelativeLocaleUrl(l, '/about/'), SITE_URL).href,
+      });
+    }
+  }
+}
+---
+
+<StaticPage
+  page={found.page}
+  locale={locale}
+  fallbackNotice={found.isFallback}
+  alternates={alternates}
+/>

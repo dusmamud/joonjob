@@ -1,0 +1,9 @@
+---
+import HomePage from '../../components/pages/HomePage.astro';
+import { getPublishedPosts } from '../../lib/posts';
+
+const locale = 'hi' as const;
+const posts = await getPublishedPosts(locale);
+---
+
+<HomePage locale={locale} posts={posts} />

@@ -1,0 +1,68 @@
+---
+/**
+ * SummaryTable — the top summary table of a detail page (blueprint §3):
+ * Post Name, Vacancies, Organization, Department, Qualification, Apply Mode,
+ * Start Date (publishedAt), Last Date, Exam Date. Only rows with a value
+ * are shown. Styling comes from Track A's global .summary-table.
+ */
+import { formatDate, type Locale } from '../lib/dates';
+import type { Post } from '../lib/posts';
+import { t } from '../i18n';
+import { ui } from '../lib/ui-strings';
+
+interface Props {
+  post: Post;
+  locale: Locale;
+}
+
+const { post, locale } = Astro.props;
+const d = post.data;
+
+const rows: Array<{ label: string; value: string }> = [
+  { label: ui(locale, 'postName'), value: d.title },
+  ...(d.vacancies != null
+    ? [{ label: t(locale, 'post.vacancies'), value: d.vacancies }]
+    : []),
+  ...(d.organization
+    ? [{ label: t(locale, 'post.organization'), value: d.organization }]
+    : []),
+  ...(d.department
+    ? [{ label: t(locale, 'post.department'), value: d.department }]
+    : []),
+  ...(d.qualification
+    ? [{ label: t(locale, 'post.qualification'), value: d.qualification }]
+    : []),
+  ...(d.applyMode
+    ? [{ label: t(locale, 'post.applyMode'), value: d.applyMode }]
+    : []),
+  { label: t(locale, 'post.startDate'), value: formatDate(d.publishedAt, locale) },
+  ...(d.lastDate
+    ? [{ label: t(locale, 'post.lastDate'), value: formatDate(d.lastDate, locale) }]
+    : []),
+  ...(d.examDate
+    ? [{ label: t(locale, 'post.examDate'), value: formatDate(d.examDate, locale) }]
+    : []),
+];
+---
+
+<div class="table-scroll">
+  <table class="summary-table">
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            <td>{row.value}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  /* Global .summary-table does the styling; keep only the wrapper margin. */
+  .table-scroll {
+    margin: 1.25rem 0;
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+/**
+ * Breadcrumbs — Home / Category / Title trail.
+ * The matching BreadcrumbList JSON-LD is emitted by the parent page
+ * (PostDetail builds it from the same items via Track D's builder).
+ */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { Locale } from '../lib/dates';
+import { t } from '../i18n';
+import { ui } from '../lib/ui-strings';
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+  locale: Locale;
+}
+
+const { items, locale } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label={ui(locale, 'breadcrumbs')}>
+  <ol>
+    <li>
+      <a href={getRelativeLocaleUrl(locale, '/')}>{t(locale, 'nav.home')}</a>
+    </li>
+    {
+      items.map((item) => (
+        <li>
+          {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    font-size: 0.85rem;
+    color: #71717a;
+    margin-bottom: 1rem;
+  }
+  .breadcrumbs ol {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+  }
+  .breadcrumbs li {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .breadcrumbs li + li::before {
+    content: '/';
+    color: #d4d4d8;
+    margin-right: 0.25rem;
+  }
+  .breadcrumbs a {
+    color: #dc2626;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  .breadcrumbs a:hover {
+    color: #991919;
+    text-decoration: underline;
+  }
+  .breadcrumbs span[aria-current='page'] {
+    color: #52525b;
+  }
+</style>

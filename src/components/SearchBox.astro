@@ -1,0 +1,79 @@
+---
+// SearchBox.astro — Track D
+// Props: { locale } — 'en' (default, no prefix), 'hi' (/hi/), 'as' (/as/).
+// Behaviour:
+//  * Everywhere: a search form. On submit it navigates to the
+//    locale-aware search page: /search/?q=... | /hi/search/?q=... | /as/search/?q=...
+//  * On the search page itself (pathname ends with /search or /search/),
+//    it reads ?q= and queries the Pagefind static index.
+// Pagefind is generated at postbuild by `pagefind --site dist`
+// (Track A puts it in package.json). The index file /pagefind/pagefind.js
+// only exists after a build, so the dynamic import is wrapped in
+// try/catch: a missing index fails gracefully with a
+// "search index not built yet" message instead of a JS error.
+// NOTE: Pagefind UI language follows the page locale — the strings
+// below are rendered per-locale from this component, not by Pagefind.
+export interface Props {
+  locale?: 'en' | 'hi' | 'as';
+}
+const { locale = 'en' } = Astro.props;
+const prefix = locale === 'en' ? '' : `/${locale}`;
+const searchPath = `${prefix}/search/`;
+const labels = {
+  en: { placeholder: 'Search jobs, admit cards, results…', button: 'Search', noQuery: 'Type a keyword above to search.', notBuilt: 'Search index not built yet — please run the build again.', noResults: 'No results found. Try a different keyword.', resultsFor: 'Results for' },
+  hi: { placeholder: 'नौकरी, एडमिट कार्ड, रिज़ल्ट खोजें…', button: 'खोजें', noQuery: 'खोजने के लिए ऊपर कोई शब्द लिखें।', notBuilt: 'सर्च इंडेक्स अभी बना नहीं है — कृपया बिल्ड दोबारा चलाएँ।', noResults: 'कोई परिणाम नहीं मिला। कोई और शब्द आज़माएँ।', resultsFor: 'परिणाम' },
+  as: { placeholder: 'চাকৰি, এডমিট কাৰ্ড, ফলাফল বিচাৰক…', button: 'বিচাৰক', noQuery: 'বিচাৰিবলৈ ওপৰত এটা শব্দ লিখক।', notBuilt: 'সন্ধান সূচী এতিয়াও নিৰ্মাণ হোৱা নাই — অনুগ্ৰহ কৰি বিল্ড পুনৰ চলাওক।', noResults: 'কোনো ফলাফল পোৱা নগ’ল। আন এটা শব্দ চেষ্টা কৰক।', resultsFor: 'ৰ ফলাফল' },
+} as const;
+const t = labels[locale] ?? labels.en;
+---
+<form class="search-box" role="search" action={searchPath} method="get" data-search-form>
+  <label class="sr-only" for="search-input">{t.placeholder}</label>
+  <input id="search-input" name="q" type="search" placeholder={t.placeholder} autocomplete="off" data-search-input />
+  <button type="submit">{t.button}</button>
+</form>
+<div class="search-results" data-search-results aria-live="polite"></div>
+
+<script define:vars={{ searchPath, noQuery: t.noQuery, notBuilt: t.notBuilt, noResults: t.noResults, resultsFor: t.resultsFor }}>
+  (function () {
+    var form = document.querySelector('[data-search-form]');
+    var input = document.querySelector('[data-search-input]');
+    var box = document.querySelector('[data-search-results]');
+    if (!form || !input || !box) return;
+
+    // Only the search page itself renders results; elsewhere this
+    // component is just the form (submit navigates to the search page).
+    var path = window.location.pathname.replace(/\/$/, '');
+    var isSearchPage = path === '/search' || path === '/hi/search' || path === '/as/search';
+    if (!isSearchPage) return;
+
+    var params = new URLSearchParams(window.location.search);
+    var q = (params.get('q') || '').trim();
+    if (!q) { box.innerHTML = '<p>' + noQuery + '</p>'; return; }
+    input.value = q;
+    box.innerHTML = '<p>' + resultsFor + ' "' + q.replace(/</g, '&lt;') + '"…</p>';
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+    import('/pagefind/pagefind.js').then(function (pagefind) {
+      return pagefind.search(q);
+    }).then(function (search) {
+      if (!search || !search.results || search.results.length === 0) {
+        box.innerHTML = '<p>' + noResults + '</p>';
+        return;
+      }
+      return Promise.all(search.results.slice(0, 20).map(function (r) { return r.data(); })).then(function (items) {
+        var html = '<p>' + resultsFor + ' "' + esc(q) + '" — ' + items.length + '</p><ul>';
+        items.forEach(function (item) {
+          var meta = (item && item.meta) || {};
+          var date = meta.date ? ' <time>' + esc(meta.date) + '</time>' : '';
+          html += '<li><a href="' + esc(item.url) + '">' + esc(meta.title || item.url) + '</a>' + date +
+            (item.excerpt ? '<p>' + item.excerpt + '</p>' : '') + '</li>';
+        });
+        box.innerHTML = html + '</ul>';
+      });
+    }).catch(function () {
+      // Pagefind index missing (e.g. pre-build / dev without postbuild).
+      box.innerHTML = '<p>' + notBuilt + '</p>';
+    });
+  })();
+</script>

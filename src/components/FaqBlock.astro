@@ -1,0 +1,93 @@
+---
+/**
+ * FaqBlock — FAQs as native <details>/<summary> accordions. No JS.
+ * Opening animates the answer with a short fade/slide (disabled under
+ * prefers-reduced-motion by the global rule in Track A's global.css).
+ */
+import type { Locale } from '../lib/dates';
+import { ui } from '../lib/ui-strings';
+
+export interface Faq {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  faqs: Faq[];
+  locale: Locale;
+}
+
+const { faqs, locale } = Astro.props;
+---
+
+{
+  faqs.length > 0 && (
+    <section class="faq-block" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">{ui(locale, 'faqs')}</h2>
+      {faqs.map((faq) => (
+        <details>
+          <summary>{faq.question}</summary>
+          <p>{faq.answer}</p>
+        </details>
+      ))}
+    </section>
+  )
+}
+
+<style>
+  .faq-block {
+    margin: 2rem 0;
+  }
+  .faq-block h2 {
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .faq-block details {
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.5rem;
+    margin-bottom: 0.5rem;
+    padding: 0.75rem 1rem;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .faq-block details:hover {
+    border-color: #fecaca;
+  }
+  .faq-block details[open] {
+    border-color: #fecaca;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+  .faq-block summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #111;
+    transition: color 0.2s ease;
+  }
+  .faq-block summary:hover {
+    color: #dc2626;
+  }
+  .faq-block details[open] summary {
+    color: #dc2626;
+  }
+  .faq-block details p {
+    margin: 0.6rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: #52525b;
+  }
+  .faq-block details[open] p {
+    animation: faq-in 0.25s ease;
+  }
+  @keyframes faq-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

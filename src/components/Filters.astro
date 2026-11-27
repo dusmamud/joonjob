@@ -1,0 +1,198 @@
+---
+// Filters.astro — Track D
+// Props: { posts, locale }. Client-side filter bar for category /
+// listing pages. Vanilla JS only, no framework.
+// ---------------------------------------------------------------------------
+// DATA-ATTRIBUTE CONTRACT — listing markup (Track C PostCard) MUST follow it:
+// Every post card element in the listing MUST be a single element carrying:
+//   data-qualification  — free text from the post (e.g. "Graduate in any
+//                         discipline", "HSLC Pass", "HSSLC + D.El.Ed").
+//                         The filter matches by KEYWORD (see qualMatches
+//                         in the script below), NOT exact equality —
+//                         clients type free text, so exact matching would
+//                         silently hide most posts. Empty/missing = "Any".
+//   data-department     — e.g. "Education" (post.department; empty if none)
+//   data-location       — e.g. "Assam" (post.location, default "Assam")
+//   data-lastdate       — ISO date "YYYY-MM-DD" (post.lastDate) or empty
+//   data-published      — ISO date "YYYY-MM-DD" (post.publishedAt)
+// The listing container MUST have id="post-list" and each card MUST be a
+// direct child (or descendant matched by [data-published]) of it.
+// The result count is written into the element with id="filter-count"
+// rendered below. Filtering only hides/shows cards (hidden attribute);
+// it never reorders the DOM except for sort, which re-appends cards.
+// ---------------------------------------------------------------------------
+import type { JoonJobPost } from '../lib/jsonld';
+
+export interface Props {
+  posts: JoonJobPost[];
+  locale?: 'en' | 'hi' | 'as';
+}
+const { posts, locale = 'en' } = Astro.props;
+
+const QUALIFICATIONS = ['10th Pass', '12th Pass', 'ITI', 'Diploma', 'Graduate', 'Post Graduate', 'Any'];
+const departments = [...new Set(posts.map((p) => (p.department || '').trim()).filter(Boolean))].sort();
+const locations = [...new Set(posts.map((p) => (p.location || 'Assam').trim()).filter(Boolean))].sort();
+
+const labels = {
+  en: { qualification: 'Qualification', department: 'Department', location: 'Location', closingSoon: 'Closing soon (7 days)', sort: 'Sort', newest: 'Newest', lastDate: 'Last date', all: 'All', showing: 'Showing', of: 'of', jobs: 'jobs' },
+  hi: { qualification: 'योग्यता', department: 'विभाग', location: 'स्थान', closingSoon: 'जल्द बंद होने वाली (7 दिन)', sort: 'क्रम', newest: 'नवीनतम', lastDate: 'अंतिम तिथि', all: 'सभी', showing: 'दिखाए जा रहे हैं', of: 'में से', jobs: 'नौकरियाँ' },
+  as: { qualification: 'যোগ্যতা', department: 'বিভাগ', location: 'স্থান', closingSoon: 'সোনকালে বন্ধ হ’ব (৭ দিন)', sort: 'সজাওক', newest: 'নতুনতম', lastDate: 'শেষ তাৰিখ', all: 'সকলো', showing: 'দেখুওৱা হৈছে', of: 'ৰ ভিতৰত', jobs: 'চাকৰি' },
+} as const;
+const t = labels[locale] ?? labels.en;
+---
+<div class="filters" data-filters>
+  <label>{t.qualification}
+    <select data-filter="qualification">
+      <option value="">{t.all}</option>
+      {QUALIFICATIONS.map((q) => <option value={q}>{q}</option>)}
+    </select>
+  </label>
+  <label>{t.department}
+    <select data-filter="department">
+      <option value="">{t.all}</option>
+      {departments.map((d) => <option value={d}>{d}</option>)}
+    </select>
+  </label>
+  <label>{t.location}
+    <select data-filter="location">
+      <option value="">{t.all}</option>
+      {locations.map((l) => <option value={l}>{l}</option>)}
+    </select>
+  </label>
+  <label><input type="checkbox" data-filter="closing-soon" /> {t.closingSoon}</label>
+  <label>{t.sort}
+    <select data-filter="sort">
+      <option value="newest">{t.newest}</option>
+      <option value="lastdate">{t.lastDate}</option>
+    </select>
+  </label>
+  <p id="filter-count" aria-live="polite"></p>
+</div>
+
+<style>
+  /* Filter bar: wraps to a stacked layout on mobile. The critical rules
+     are on the selects: a <select> sizes itself to its LONGEST option
+     (a department name can be 474px wide), so without width:100% +
+     min-width:0 the bar overflows small screens. With these rules the
+     closed select clips its option text, which is standard behaviour. */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: end;
+    margin: 0 0 1.25rem;
+  }
+  .filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    min-width: 0;
+    flex: 1 1 140px;
+  }
+  .filters label:has(input[type='checkbox']) {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+  }
+  .filters select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.375rem;
+    background: #fff;
+    font-size: 0.9rem;
+  }
+  .filters select:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 1px;
+  }
+  #filter-count {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 0.85rem;
+    color: #52525b;
+  }
+</style>
+
+<script define:vars={{ showing: t.showing, of: t.of, jobs: t.jobs }}>
+  // Runs on DOMContentLoaded: this component renders BEFORE the #post-list
+  // grid in the document, so running immediately would find no list and
+  // bail out (that exact bug shipped once — the count stayed empty).
+  (function () {
+    function init() {
+      var root = document.querySelector('[data-filters]');
+      var list = document.getElementById('post-list');
+      var countEl = document.getElementById('filter-count');
+      if (!root || !list) return;
+      var cards = Array.prototype.slice.call(list.querySelectorAll('[data-published]'));
+      var total = cards.length;
+
+    function val(name) {
+      var el = root.querySelector('[data-filter="' + name + '"]');
+      if (!el) return '';
+      return el.type === 'checkbox' ? el.checked : el.value;
+    }
+    function within7Days(iso) {
+      if (!iso) return false;
+      var d = new Date(iso + 'T00:00:00');
+      if (isNaN(d.getTime())) return false;
+      var now = new Date(); now.setHours(0, 0, 0, 0);
+      var diff = (d.getTime() - now.getTime()) / 86400000;
+      return diff >= 0 && diff <= 7; // today .. 7 days out; expired excluded
+    }
+    function qualMatches(cardQual, selected) {
+      // Keyword matching, not exact equality: qualification is free text
+      // in Keystatic ("Graduate in any discipline", "HSLC Pass",
+      // "HSSLC + D.El.Ed", "किसी भी विषय में स्नातक", ...). Check the
+      // more specific "Post Graduate" before "Graduate".
+      if (!selected || selected === 'Any') return true;
+      var q = (cardQual || '').toLowerCase();
+      if (!q) return false;
+      switch (selected) {
+        case '10th Pass': return /10th|hslc|class 10|matric/.test(q);
+        case '12th Pass': return /12th|hsslc|class 12|higher secondary/.test(q);
+        case 'ITI': return /\biti\b/.test(q);
+        case 'Diploma': return /diploma|d\.?\s?el\.?\s?ed|deled/.test(q);
+        case 'Post Graduate': return /post[\s-]?graduate|postgraduate|স্নাতকোত্তৰ|m\.?\s?a\b|m\.?\s?sc\b|m\.?\s?com\b/.test(q);
+        case 'Graduate': return /graduate|snatak|স্নাতক|b\.?\s?a\b|b\.?\s?sc\b|b\.?\s?com\b/.test(q);
+        default: return q === selected.toLowerCase();
+      }
+    }
+    function apply() {
+      var q = val('qualification'), dept = val('department'), loc = val('location');
+      var closing = val('closing-soon'), sort = val('sort') || 'newest';
+      var visible = [];
+      cards.forEach(function (card) {
+        var ok = true;
+        if (q && !qualMatches(card.dataset.qualification || '', q)) ok = false;
+        if (dept && (card.dataset.department || '') !== dept) ok = false;
+        if (loc && (card.dataset.location || '') !== loc) ok = false;
+        if (closing && !within7Days(card.dataset.lastdate || '')) ok = false;
+        card.hidden = !ok;
+        if (ok) visible.push(card);
+      });
+      visible.sort(function (a, b) {
+        if (sort === 'lastdate') {
+          var ad = a.dataset.lastdate || '9999-12-31', bd = b.dataset.lastdate || '9999-12-31';
+          return ad < bd ? -1 : ad > bd ? 1 : 0; // no lastDate sorts last
+        }
+        return (b.dataset.published || '') < (a.dataset.published || '') ? -1 : 1; // newest first
+      });
+      visible.forEach(function (card) { list.appendChild(card); });
+      if (countEl) countEl.textContent = showing + ' ' + visible.length + ' ' + of + ' ' + total + ' ' + jobs;
+    }
+    root.addEventListener('change', apply);
+    apply();
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>

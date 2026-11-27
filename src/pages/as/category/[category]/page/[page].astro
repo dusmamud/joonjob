@@ -1,0 +1,46 @@
+---
+import CategoryPage from '../../../../../components/pages/CategoryPage.astro';
+import {
+  CATEGORY_SLUGS,
+  POSTS_PER_PAGE,
+  getPublishedPostsByCategory,
+  categoryAlternates,
+} from '../../../../../lib/posts';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const category of CATEGORY_SLUGS) {
+    const posts = await getPublishedPostsByCategory('as', category);
+    const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
+    for (let n = 2; n <= totalPages; n++) {
+      paths.push({
+        params: { category, page: String(n) },
+        props: {
+          category,
+          posts: posts.slice((n - 1) * POSTS_PER_PAGE, n * POSTS_PER_PAGE),
+          page: n,
+          totalPages,
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+const { category, posts, page, totalPages } = Astro.props;
+const locale = 'as' as const;
+// hreflang alternates: a category page is a real translated route in every
+// locale (translated label + UI), even when it lists zero posts — so all
+// three locales are always listed. (Post pages differ: only locales with
+// an actual translation are listed there.)
+const alternates = categoryAlternates(category, page);
+---
+
+<CategoryPage
+  locale={locale}
+  category={category}
+  posts={posts}
+  page={page}
+  totalPages={totalPages}
+  alternates={alternates}
+/>

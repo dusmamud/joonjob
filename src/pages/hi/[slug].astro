@@ -1,0 +1,48 @@
+---
+import PostDetail from '../../components/pages/PostDetail.astro';
+import {
+  buildAlternates,
+  getPostBySlug,
+  getRelatedPosts,
+  getAvailableLocales,
+  getSlug,
+  getSlugsForLocale,
+} from '../../lib/posts';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+export async function getStaticPaths() {
+  const slugs = await getSlugsForLocale('hi');
+  const paths = [];
+  for (const slug of slugs) {
+    const found = await getPostBySlug(slug, 'hi');
+    if (found) {
+      paths.push({
+        params: { slug },
+        props: { post: found.post, isFallback: found.isFallback },
+      });
+    }
+  }
+  return paths;
+}
+
+const { post, isFallback } = Astro.props;
+const locale = 'hi' as const;
+const related = await getRelatedPosts(post, locale);
+const available = await getAvailableLocales(getSlug(post));
+// hreflang: only locales with a real published translation — and NONE on
+// fallback (noindex) pages, where alternates would break reciprocity.
+const alternates = isFallback
+  ? []
+  : buildAlternates(
+      (l) => getRelativeLocaleUrl(l, `/${getSlug(post)}/`),
+      available,
+    );
+---
+
+<PostDetail
+  post={post}
+  locale={locale}
+  related={related}
+  fallbackNotice={isFallback}
+  alternates={alternates}
+/>

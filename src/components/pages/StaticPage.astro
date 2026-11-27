@@ -1,0 +1,139 @@
+---
+/**
+ * StaticPage — shared template for About / Contact / Privacy Policy /
+ * Disclaimer / Submit Job (all 3 locales). Renders the markdoc body from
+ * the `pages` collection with Track A's global .prose.
+ *
+ * JSON-LD: BaseLayout takes an ARRAY (Track D Seo.astro).
+ *
+ * Submit Job extras: the submission fee is hardcoded as
+ * "₹1,000 per post (contact us to confirm)" — Track B's siteSettings
+ * singleton will feed it in a later pass (no Keystatic reader is used here
+ * to keep build-time complexity down). WhatsApp / Email CTA buttons are
+ * "#" placeholders with comments for the same reason.
+ *
+ * NOTE: Track B's `pages` collection has no locale field and no locale
+ * folders, so hi/as static pages currently render the English body with
+ * noindex=true (fallback) — see src/lib/posts.ts getStaticPage().
+ */
+import { render } from 'astro:content';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Reveal from '../Reveal.astro';
+import type { Locale } from '../../lib/dates';
+import { getSlug, SITE_URL, type StaticPageEntry } from '../../lib/posts';
+import { ui } from '../../lib/ui-strings';
+
+interface Props {
+  page: StaticPageEntry;
+  locale: Locale;
+  /** True when the English page is shown because the locale translation is missing. */
+  fallbackNotice?: boolean;
+  /** hreflang alternates — only locales with a real published translation. */
+  alternates?: Array<{ locale: Locale; href: string }>;
+}
+
+const { page, locale, fallbackNotice = false, alternates = [] } = Astro.props;
+const { Content } = await render(page);
+const slug = getSlug(page);
+const isSubmitJob = slug === 'submit-job';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: page.data.title,
+    url: new URL(getRelativeLocaleUrl(locale, `/${slug}/`), SITE_URL).href,
+    inLanguage: locale,
+    isPartOf: { '@type': 'WebSite', name: 'JoonJob', url: SITE_URL },
+  },
+];
+---
+
+<BaseLayout
+  title={`${page.data.title} — JoonJob`}
+  description={page.data.title}
+  locale={locale}
+  contentLocale={fallbackNotice ? 'en' : locale}
+  alternates={alternates}
+  noindex={fallbackNotice}
+  jsonLd={jsonLd}
+>
+  <Reveal />
+
+  {
+    fallbackNotice && (
+      <p class="fallback-banner reveal" role="note">
+        {ui(locale, 'translationNotice')}
+      </p>
+    )
+  }
+
+  <article class="static-page reveal">
+    <h1>{page.data.title}</h1>
+
+    {
+      isSubmitJob && (
+        <div class="submit-job-extra">
+          <p class="submit-job-fee">
+            {/* TODO (Track B siteSettings): feed the fee from Keystatic site
+                settings in a later pass instead of this hardcoded text. */}
+            <strong>{ui(locale, 'submissionFee')}:</strong> ₹1,000 per post
+            (contact us to confirm)
+          </p>
+          <p class="submit-job-cta">
+            {/* TODO: replace "#" with the real WhatsApp / email contact links
+                once the client confirms them (Track B siteSettings). */}
+            <a href="#" class="btn-whatsapp">
+              {ui(locale, 'submitViaWhatsApp')}
+            </a>
+            <a href="#" class="btn-primary">
+              {ui(locale, 'submitViaEmail')}
+            </a>
+          </p>
+        </div>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .fallback-banner {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #92400e;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    margin: 0 0 1.25rem;
+  }
+  .static-page h1 {
+    font-size: 1.6rem;
+    line-height: 1.3;
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #dc2626;
+  }
+  .submit-job-extra {
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-left: 4px solid #dc2626;
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+    margin: 0 0 1.5rem;
+  }
+  .submit-job-fee {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+  }
+  .submit-job-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,58 @@
+{
+  "common": {
+    "demoNotice": "डेमो सामग्री — लॉन्च से पहले असली पोस्ट से बदल दी जाएगी।",
+    "readMore": "और पढ़ें"
+  },
+  "footer": {
+    "about": "JoonJob असम की सरकारी नौकरियाँ, एडमिट कार्ड, रिज़ल्ट, एडमिशन और छात्रवृत्ति एक जगह लाता है — तेज़, मुफ़्त और रोज़ अपडेट।",
+    "categories": "श्रेणियाँ",
+    "contact": "संपर्क",
+    "disclaimer": "अस्वीकरण",
+    "followUs": "हमें फॉलो करें",
+    "privacy": "गोपनीयता नीति",
+    "quickLinks": "त्वरित लिंक",
+    "aboutLink": "हमारे बारे में"
+  },
+  "home": {
+    "examResults": "परीक्षा परिणाम",
+    "jobUpdates": "नौकरी अपडेट",
+    "latestUpdates": "ताज़ा अपडेट",
+    "viewAll": "सभी देखें"
+  },
+  "nav": {
+    "admissions": "एडमिशन",
+    "admitCards": "एडमिट कार्ड",
+    "home": "होम",
+    "jobs": "नौकरियाँ",
+    "results": "रिज़ल्ट",
+    "schemes": "योजनाएँ",
+    "scholarships": "छात्रवृत्ति",
+    "search": "खोजें",
+    "submitJob": "नौकरी जमा करें"
+  },
+  "post": {
+    "applyMode": "आवेदन माध्यम",
+    "applyNow": "अभी आवेदन करें",
+    "closingSoon": "जल्द बंद हो रहा है",
+    "department": "विभाग",
+    "examDate": "परीक्षा तिथि",
+    "expired": "समाप्त",
+    "howToApply": "आवेदन कैसे करें",
+    "importantDates": "महत्वपूर्ण तिथियाँ",
+    "importantLinks": "महत्वपूर्ण लिंक",
+    "lastDate": "अंतिम तिथि",
+    "organization": "संस्था",
+    "qualification": "योग्यता",
+    "relatedPosts": "संबंधित पोस्ट",
+    "startDate": "शुरुआती तिथि",
+    "vacancies": "रिक्तियाँ"
+  },
+  "search": {
+    "noResults": "कोई परिणाम नहीं मिला। दूसरा शब्द आज़माएँ।",
+    "placeholder": "नौकरी, रिज़ल्ट, एडमिट कार्ड खोजें…",
+    "title": "नौकरी खोजें"
+  },
+  "site": {
+    "tagline": "असम सरकारी नौकरी, रिज़ल्ट और एडमिट कार्ड"
+  }
+}

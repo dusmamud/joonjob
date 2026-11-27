@@ -1,0 +1,286 @@
+@import "tailwindcss";
+
+/* JoonJob design tokens — JobAssam-verified palette (blueprint §5). */
+@theme {
+  --color-brand: #dc2626;
+  --color-brand-dark: #991919;
+  --color-brand-light: #fde7e7;
+  --color-brand-border: #fecaca;
+  --color-page: #f4f4f5;
+  --color-line: #e4e4e7;
+  --color-ink: #52525b;
+  --color-ink-black: #111111;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  /* Smooth scroll only when the user has not asked for reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  /* Assamese pages load Noto Sans Bengali in <head>; use it here. */
+  html[lang="as"] body {
+    font-family: "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  a {
+    color: var(--color-brand);
+  }
+
+  a:hover {
+    color: var(--color-brand-dark);
+  }
+
+  img {
+    @apply h-auto max-w-full;
+  }
+}
+
+@layer components {
+  /* Page container */
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-4;
+  }
+
+  /* Red section bar + white title + white "View all" pill (signature pattern) */
+  .section-bar {
+    @apply flex items-center justify-between gap-3 bg-brand px-4 py-2.5;
+  }
+
+  .section-bar h2,
+  .section-bar .section-title {
+    @apply m-0 text-base font-bold text-white sm:text-lg;
+  }
+
+  .view-all {
+    @apply shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand no-underline transition-all duration-200 hover:bg-brand-light hover:shadow-sm active:scale-95;
+  }
+
+  /* Post cards (3/2/1-column grid, 16:9 thumbnails) */
+  .post-grid {
+    @apply grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3;
+  }
+
+  .post-card {
+    @apply overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md;
+  }
+
+  .post-card img {
+    @apply aspect-video w-full object-cover;
+  }
+
+  .post-card-body {
+    @apply p-3 sm:p-4;
+  }
+
+  .post-card h3 {
+    @apply m-0 text-sm leading-snug font-semibold text-ink-black sm:text-base;
+  }
+
+  .post-card h3 a {
+    @apply text-ink-black no-underline hover:text-brand;
+  }
+
+  .post-meta {
+    @apply mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500;
+  }
+
+  /* Latest-updates plain link list */
+  .update-list {
+    @apply divide-y divide-line rounded-lg border border-line bg-white;
+  }
+
+  .update-list a {
+    @apply flex items-start gap-2 px-4 py-2.5 text-sm text-ink-black no-underline transition-colors duration-200 hover:bg-brand-light hover:text-brand-dark;
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold;
+  }
+
+  .badge-red {
+    @apply bg-brand-light text-brand-dark;
+  }
+
+  .badge-green {
+    @apply bg-green-100 text-green-800;
+  }
+
+  .badge-grey {
+    @apply bg-zinc-100 text-zinc-600;
+  }
+
+  /* Buttons — subtle lift on hover, press feedback on tap/click. */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-white no-underline transition-all duration-200 hover:-translate-y-px hover:bg-brand-dark hover:text-white hover:shadow-md active:translate-y-0 active:scale-[0.98];
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line bg-white px-5 py-2.5 text-sm font-bold text-ink-black no-underline transition-all duration-200 hover:-translate-y-px hover:border-brand hover:text-brand hover:shadow-sm active:translate-y-0 active:scale-[0.98];
+  }
+
+  /* Filter chips (used by listing pages) — smooth state transitions. */
+  .filter-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-ink no-underline transition-all duration-200 hover:border-brand hover:text-brand active:scale-95;
+  }
+
+  .filter-chip[aria-pressed="true"],
+  .filter-chip.is-active {
+    @apply border-brand bg-brand text-white hover:text-white;
+  }
+
+  /* Job summary table (detail pages) */
+  .summary-table {
+    @apply w-full border-collapse overflow-hidden rounded-lg border border-line bg-white text-sm;
+  }
+
+  .summary-table th {
+    @apply w-2/5 border border-line bg-zinc-50 px-3 py-2.5 text-left font-semibold text-ink-black sm:w-1/3;
+  }
+
+  .summary-table td {
+    @apply border border-line px-3 py-2.5;
+  }
+
+  .summary-table td a {
+    @apply font-medium break-words;
+  }
+
+  /* Horizontal scroll wrapper for wide tables on mobile. NOTE: no
+     negative margins here — `-mx-1` made the wrapper 8px wider than its
+     parent and caused document-level horizontal overflow (measured
+     scrollWidth = viewport + 4px on every detail page). The wrapper
+     scrolls internally instead. */
+  .table-scroll {
+    @apply overflow-x-auto;
+  }
+
+  /* Markdoc body prose — clean, readable, responsive */
+  .prose {
+    @apply text-base leading-7 text-ink;
+  }
+
+  .prose h2 {
+    @apply mt-8 mb-3 border-b-2 border-brand pb-2 text-xl font-bold text-ink-black;
+  }
+
+  .prose h3 {
+    @apply mt-6 mb-2 text-lg font-bold text-ink-black;
+  }
+
+  .prose h4 {
+    @apply mt-5 mb-2 text-base font-bold text-ink-black;
+  }
+
+  .prose p {
+    @apply my-3;
+  }
+
+  .prose ul {
+    @apply my-3 list-disc space-y-1 pl-6;
+  }
+
+  .prose ol {
+    @apply my-3 list-decimal space-y-1 pl-6;
+  }
+
+  .prose li::marker {
+    @apply text-brand;
+  }
+
+  .prose table {
+    @apply my-4 w-full border-collapse text-sm;
+  }
+
+  .prose th {
+    @apply border border-line bg-zinc-50 px-3 py-2 text-left font-semibold text-ink-black;
+  }
+
+  .prose td {
+    @apply border border-line px-3 py-2 align-top;
+  }
+
+  .prose a {
+    @apply font-medium underline decoration-brand/40 underline-offset-2 hover:text-brand-dark;
+  }
+
+  .prose strong {
+    @apply font-bold text-ink-black;
+  }
+
+  .prose blockquote {
+    @apply my-4 border-l-4 border-brand bg-brand-light/60 px-4 py-2;
+  }
+
+  .prose blockquote p {
+    @apply my-1;
+  }
+
+  .prose img {
+    @apply my-4 rounded-lg;
+  }
+
+  .prose hr {
+    @apply my-6 border-line;
+  }
+
+  .prose code {
+    @apply rounded bg-zinc-100 px-1.5 py-0.5 text-[0.9em] text-ink-black;
+  }
+
+  .prose pre {
+    @apply my-4 overflow-x-auto rounded-lg bg-zinc-900 p-4 text-sm text-zinc-100;
+  }
+
+  .prose pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+
+  /* ---- Motion: fade/slide-in on scroll ---------------------------------
+     Usage: add class="reveal" to a section/card (optionally with an inline
+     --reveal-delay, e.g. style="--reveal-delay: 120ms" for stagger).
+     The IntersectionObserver in BaseLayout adds .is-visible. Elements are
+     only hidden when JS is present (html.js) — with JS disabled, or if the
+     observer never runs, content stays visible. No motion library is used:
+     CSS transitions + a ~20-line vanilla observer keep this at zero cost to
+     PageSpeed. */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.55s ease,
+      transform 0.55s ease;
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Reduced motion: everything instant, nothing hidden ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

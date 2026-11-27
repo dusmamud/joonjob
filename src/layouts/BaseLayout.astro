@@ -1,0 +1,109 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Seo from '../components/Seo.astro';
+import AsFonts from '../components/AsFonts.astro';
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+  locale: 'en' | 'hi' | 'as';
+  /**
+   * Language of the actual content, when it differs from the URL locale.
+   * Needed for i18n fallback pages: a /hi/ URL served with English content
+   * (routing.fallbackType 'rewrite') must render <html lang="en">, not
+   * lang="hi" — screen readers and search engines use lang to interpret
+   * the content. Pass contentLocale="en" (and noindex) for fallback pages.
+   */
+  contentLocale?: 'en' | 'hi' | 'as';
+  alternates?: Array<{ locale: 'en' | 'hi' | 'as'; href: string }>;
+  noindex?: boolean;
+  jsonLd?: unknown[];
+}
+
+const { title, description, locale, contentLocale, alternates = [], noindex = false, jsonLd } = Astro.props;
+const htmlLang = contentLocale ?? locale;
+
+const canonical = Astro.url.href;
+const defaultDescription =
+  'JoonJob — Assam govt jobs, admit cards, results, admissions and scholarships. Fast, free and updated daily.';
+const metaDescription = description ?? defaultDescription;
+const ogImage = new URL('/og.png', Astro.site ?? Astro.url.origin).href;
+const enAlternate = alternates.find((a) => a.locale === 'en');
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <!-- Marks JS as available so .reveal elements may start hidden (see
+         global.css). Without JS the class is never added and content is
+         always visible. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content="JoonJob" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {
+      alternates.map((alt) => (
+        <link rel="alternate" hreflang={alt.locale} href={alt.href} />
+      ))
+    }
+    {enAlternate && <link rel="alternate" hreflang="x-default" href={enAlternate.href} />}
+    {
+      /* Noto Sans Bengali, self-hosted, only on Assamese pages — other
+         locales stay system-font-only for speed. */
+      locale === 'as' && <AsFonts />
+    }
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Seo jsonLd={jsonLd} />
+  </head>
+  <body>
+    <Header locale={locale} currentPath={Astro.url.pathname} />
+    <!-- data-pagefind-body scopes the search index to page content, so
+         header/nav/footer words don't pollute every result. -->
+    <main data-pagefind-body>
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <script>
+      // Fade/slide-in on scroll for `.reveal` elements. One tiny vanilla
+      // IntersectionObserver (~20 lines), no library, no framework JS.
+      // Elements already in view reveal immediately; observed elements are
+      // unobserved once visible. With prefers-reduced-motion the CSS makes
+      // everything visible instantly, so the observer is a no-op there.
+      (function () {
+        var els = document.querySelectorAll('.reveal');
+        if (!els.length) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          els.forEach(function (el) { el.classList.add('is-visible'); });
+          return;
+        }
+        var io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -8% 0px' }
+        );
+        els.forEach(function (el) { io.observe(el); });
+      })();
+    </script>
+  </body>
+</html>

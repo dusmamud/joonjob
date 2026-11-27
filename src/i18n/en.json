@@ -1,0 +1,58 @@
+{
+  "common": {
+    "demoNotice": "Demo content — will be replaced with real posts before launch.",
+    "readMore": "Read More"
+  },
+  "footer": {
+    "about": "JoonJob brings Assam government jobs, admit cards, results, admissions and scholarships in one place — fast, free and updated daily.",
+    "categories": "Categories",
+    "contact": "Contact",
+    "disclaimer": "Disclaimer",
+    "followUs": "Follow Us",
+    "privacy": "Privacy Policy",
+    "quickLinks": "Quick Links",
+    "aboutLink": "About"
+  },
+  "home": {
+    "examResults": "Exam Results",
+    "jobUpdates": "Job Updates",
+    "latestUpdates": "Latest Updates",
+    "viewAll": "View All"
+  },
+  "nav": {
+    "admissions": "Admissions",
+    "admitCards": "Admit Cards",
+    "home": "Home",
+    "jobs": "Jobs",
+    "results": "Results",
+    "schemes": "Schemes",
+    "scholarships": "Scholarships",
+    "search": "Search",
+    "submitJob": "Submit Job"
+  },
+  "post": {
+    "applyMode": "Apply Mode",
+    "applyNow": "Apply Now",
+    "closingSoon": "Closing Soon",
+    "department": "Department",
+    "examDate": "Exam Date",
+    "expired": "Expired",
+    "howToApply": "How to Apply",
+    "importantDates": "Important Dates",
+    "importantLinks": "Important Links",
+    "lastDate": "Last Date",
+    "organization": "Organization",
+    "qualification": "Qualification",
+    "relatedPosts": "Related Posts",
+    "startDate": "Start Date",
+    "vacancies": "Vacancies"
+  },
+  "search": {
+    "noResults": "No results found. Try a different keyword.",
+    "placeholder": "Search jobs, results, admit cards…",
+    "title": "Search Jobs"
+  },
+  "site": {
+    "tagline": "Assam Govt Jobs, Results & Admit Cards"
+  }
+}

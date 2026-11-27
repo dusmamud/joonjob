@@ -1,0 +1,11 @@
+# Dependencies + build output
+node_modules/
+dist/
+.astro/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# QA screenshots (generated locally, not part of the site)
+qa/

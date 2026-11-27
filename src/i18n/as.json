@@ -1,0 +1,58 @@
+{
+  "common": {
+    "demoNotice": "ডেমো বিষয়বস্তু — মুকলিৰ আগতে প্ৰকৃত পোষ্টেৰে সলনি কৰা হ'ব।",
+    "readMore": "অধিক পঢ়ক"
+  },
+  "footer": {
+    "about": "JoonJob-এ অসমৰ চৰকাৰী চাকৰি, এডমিট কাৰ্ড, ফলাফল, নামভৰ্তি আৰু জলপানি একেঠাইতে আনে — দ্ৰুত, বিনামূলীয়া আৰু প্ৰতিদিনে আপডেট।",
+    "categories": "শ্ৰেণী",
+    "contact": "যোগাযোগ",
+    "disclaimer": "দায়লুপ্তি",
+    "followUs": "আমাক অনুসৰণ কৰক",
+    "privacy": "গোপনীয়তা নীতি",
+    "quickLinks": "দ্ৰুত লিংক",
+    "aboutLink": "আমাৰ বিষয়ে"
+  },
+  "home": {
+    "examResults": "পৰীক্ষাৰ ফলাফল",
+    "jobUpdates": "চাকৰিৰ আপডেট",
+    "latestUpdates": "শেহতীয়া আপডেট",
+    "viewAll": "সকলো চাওক"
+  },
+  "nav": {
+    "admissions": "নামভৰ্তি",
+    "admitCards": "এডমিট কাৰ্ড",
+    "home": "ঘৰ",
+    "jobs": "চাকৰি",
+    "results": "ফলাফল",
+    "schemes": "আঁচনি",
+    "scholarships": "জলপানি",
+    "search": "সন্ধান",
+    "submitJob": "চাকৰি জমা দিয়ক"
+  },
+  "post": {
+    "applyMode": "আবেদনৰ মাধ্যম",
+    "applyNow": "এতিয়াই আবেদন কৰক",
+    "closingSoon": "সোনকালে বন্ধ হ'ব",
+    "department": "বিভাগ",
+    "examDate": "পৰীক্ষাৰ তাৰিখ",
+    "expired": "ম্যাদ উকলিল",
+    "howToApply": "কেনেকৈ আবেদন কৰিব",
+    "importantDates": "গুৰুত্বপূৰ্ণ তাৰিখ",
+    "importantLinks": "গুৰুত্বপূৰ্ণ লিংক",
+    "lastDate": "শেষ তাৰিখ",
+    "organization": "সংস্থা",
+    "qualification": "যোগ্যতা",
+    "relatedPosts": "সম্পৰ্কীয় পোষ্ট",
+    "startDate": "আৰম্ভণিৰ তাৰিখ",
+    "vacancies": "খালী পদ"
+  },
+  "search": {
+    "noResults": "একো ফলাফল পোৱা নগ'ল। আন শব্দ চেষ্টা কৰক।",
+    "placeholder": "চাকৰি, ফলাফল, এডমিট কাৰ্ড সন্ধান কৰক…",
+    "title": "চাকৰি সন্ধান কৰক"
+  },
+  "site": {
+    "tagline": "অসম চৰকাৰী চাকৰি, ফলাফল আৰু এডমিট কাৰ্ড"
+  }
+}

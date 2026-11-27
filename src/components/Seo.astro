@@ -1,0 +1,13 @@
+---
+// Seo.astro — Track D
+// Renders ONLY JSON-LD <script> tags. Nothing else.
+// BaseLayout (Track A) owns <title>, meta, canonical and hreflang
+// and renders: <Seo jsonLd={jsonLd} />
+export interface Props {
+  jsonLd?: unknown[];
+}
+const { jsonLd = [] } = Astro.props;
+---
+{jsonLd.map((obj) => (
+  <script type="application/ld+json" set:html={JSON.stringify(obj)} />
+))}

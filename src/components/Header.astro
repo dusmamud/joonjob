@@ -1,0 +1,194 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { t, type Locale } from '../i18n/index';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+
+// Strip any leading locale prefix so the language switcher links to the
+// SAME page in the other locale (never back to the homepage).
+const basePath = currentPath.replace(/^\/(hi|as)(?=\/|$)/, '') || '/';
+
+const navItems = [
+  { key: 'nav.home', href: '/' },
+  { key: 'nav.jobs', href: '/category/job/' },
+  { key: 'nav.admitCards', href: '/category/admit-card/' },
+  { key: 'nav.results', href: '/category/results/' },
+  { key: 'nav.admissions', href: '/category/admission/' },
+  { key: 'nav.scholarships', href: '/category/scholarship/' },
+  { key: 'nav.schemes', href: '/category/scheme/' },
+  { key: 'nav.submitJob', href: '/submit-job/' },
+] as const;
+
+const languages: Array<{ locale: Locale; label: string }> = [
+  { locale: 'en', label: 'English' },
+  { locale: 'hi', label: 'हिन्दी' },
+  { locale: 'as', label: 'অসমীয়া' },
+];
+---
+
+<header class="sticky top-0 z-50 shadow-sm">
+  <!-- Top bar: brand + language switcher + search + hamburger -->
+  <div class="bg-white">
+    <div class="wrap flex items-center justify-between gap-3 py-3">
+      <a
+        href={getRelativeLocaleUrl(locale, '/')}
+        class="flex items-center gap-2.5 no-underline"
+      >
+        <span
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand text-2xl font-black text-white"
+          aria-hidden="true">J</span
+        >
+        <span class="leading-tight">
+          <span class="block text-xl font-black tracking-tight text-ink-black">JoonJob</span>
+          <span class="block text-[11px] font-medium text-zinc-500 sm:text-xs">
+            {t(locale, 'site.tagline')}
+          </span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <nav class="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Language">
+          {
+            languages.map((lang) => (
+              <a
+                href={getRelativeLocaleUrl(lang.locale, basePath)}
+                class={
+                  lang.locale === locale
+                    ? 'rounded-full bg-brand px-3 py-1 text-white no-underline transition-colors duration-200'
+                    : 'rounded-full px-3 py-1 text-ink no-underline transition-colors duration-200 hover:bg-zinc-100'
+                }
+                aria-current={lang.locale === locale ? 'true' : undefined}
+              >
+                {lang.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <a
+          href={getRelativeLocaleUrl(locale, '/search/')}
+          class="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink no-underline transition-all duration-200 hover:border-brand hover:text-brand active:scale-95"
+          aria-label={t(locale, 'nav.search')}
+        >
+          <Icon name="search" size={16} />
+          <span class="hidden sm:inline">{t(locale, 'nav.search')}</span>
+        </a>
+
+        <button
+          id="menu-toggle"
+          type="button"
+          class="flex h-9 w-9 items-center justify-center rounded-md border border-line text-ink transition-colors duration-200 hover:border-brand hover:text-brand lg:hidden"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <Icon name="menu" size={20} />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Red nav bar (desktop) -->
+  <nav class="hidden bg-brand lg:block" aria-label="Main">
+    <div class="wrap flex items-center gap-1">
+      {
+        navItems.map((item) => (
+          <a
+            href={getRelativeLocaleUrl(locale, item.href)}
+            class="whitespace-nowrap px-3 py-2.5 text-sm font-semibold text-white no-underline transition-colors duration-200 hover:bg-brand-dark"
+          >
+            {t(locale, item.key)}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+
+  <!-- Off-canvas mobile menu — slides in from the right (transform +
+       visibility transition; never display:none, so the slide animates).
+       With JS disabled the menu stays off-canvas; the desktop nav and
+       language links remain usable. -->
+  <div
+    id="mobile-menu"
+    class="invisible fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] translate-x-full flex-col bg-white shadow-xl transition-all duration-300 ease-out lg:hidden"
+    role="dialog"
+    aria-label="Menu"
+  >
+    <div class="flex items-center justify-between border-b border-line px-4 py-3">
+      <span class="text-lg font-black text-ink-black">JoonJob</span>
+      <button
+        id="menu-close"
+        type="button"
+        class="flex h-9 w-9 items-center justify-center rounded-md border border-line text-ink"
+        aria-label="Close menu"
+      >
+        <Icon name="x" size={20} />
+      </button>
+    </div>
+    <nav class="flex flex-col overflow-y-auto p-2" aria-label="Mobile">
+      {
+        navItems.map((item) => (
+          <a
+            href={getRelativeLocaleUrl(locale, item.href)}
+            class="rounded-md px-3 py-2.5 text-sm font-semibold text-ink-black no-underline transition-colors duration-200 hover:bg-brand-light hover:text-brand-dark"
+          >
+            {t(locale, item.key)}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="mt-auto flex gap-2 border-t border-line p-4">
+      {
+        languages.map((lang) => (
+          <a
+            href={getRelativeLocaleUrl(lang.locale, basePath)}
+            class={
+              lang.locale === locale
+                ? 'flex-1 rounded-full bg-brand px-2 py-1.5 text-center text-xs font-semibold text-white no-underline transition-colors duration-200'
+                : 'flex-1 rounded-full border border-line px-2 py-1.5 text-center text-xs font-semibold text-ink no-underline transition-colors duration-200 hover:border-brand'
+            }
+          >
+            {lang.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+  <div
+    id="menu-backdrop"
+    class="pointer-events-none fixed inset-0 z-40 bg-black/50 opacity-0 transition-opacity duration-300 lg:hidden"
+  ></div>
+</header>
+
+<script>
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  const backdrop = document.getElementById('menu-backdrop');
+  const closeBtn = document.getElementById('menu-close');
+
+  function setMenu(open: boolean) {
+    if (!menu || !backdrop || !toggle) return;
+    // Slide the panel (translate-x) and fade the backdrop (opacity);
+    // visibility/pointer-events flip at the same time so a closed menu
+    // never intercepts taps. prefers-reduced-motion makes the transition
+    // near-instant via global.css.
+    menu.classList.toggle('translate-x-full', !open);
+    menu.classList.toggle('invisible', !open);
+    backdrop.classList.toggle('opacity-0', !open);
+    backdrop.classList.toggle('pointer-events-none', !open);
+    backdrop.classList.toggle('pointer-events-auto', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  toggle?.addEventListener('click', () => setMenu(true));
+  closeBtn?.addEventListener('click', () => setMenu(false));
+  backdrop?.addEventListener('click', () => setMenu(false));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+</script>

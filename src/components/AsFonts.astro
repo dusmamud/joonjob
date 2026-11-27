@@ -1,0 +1,23 @@
+---
+/**
+ * AsFonts — self-hosted Noto Sans Bengali for Assamese (/as/) pages only.
+ * Rendered by BaseLayout only when locale === 'as', so English/Hindi
+ * pages never download the font. Self-hosted via @fontsource (no
+ * Google Fonts request: faster, private, and works on any network —
+ * the Google Fonts CDN is unreachable from some proxied networks).
+ * Weights 400/600/700 match what the design uses.
+ */
+import '@fontsource/noto-sans-bengali/400.css';
+import '@fontsource/noto-sans-bengali/600.css';
+import '@fontsource/noto-sans-bengali/700.css';
+---
+
+<style is:global>
+  html[lang='as'] body {
+    font-family:
+      'Noto Sans Bengali',
+      'Noto Sans Bengali UI',
+      system-ui,
+      sans-serif;
+  }
+</style>

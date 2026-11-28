@@ -33,7 +33,7 @@ interface Props {
 
 const { locale, posts } = Astro.props;
 
-const latest = posts.filter((p) => p.data.featured).slice(0, 12);
+const latest = posts.slice(0, 12);
 const jobs = posts.filter((p) => p.data.category === 'job').slice(0, 12);
 const results = posts.filter((p) => p.data.category === 'results').slice(0, 12);
 
@@ -87,6 +87,9 @@ const jsonLd = [
       <h1 id="latest-updates-heading" class="section-title">
         {t(locale, 'home.latestUpdates')}
       </h1>
+      <a class="view-all" href={getRelativeLocaleUrl(locale, '/category/job/')}>
+        {t(locale, 'home.viewAll')}
+      </a>
     </div>
     {
       latest.length === 0 ? (

@@ -39,7 +39,7 @@ const { items, locale } = Astro.props;
 
 <style>
   .breadcrumbs {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: #71717a;
     margin-bottom: 1rem;
   }
@@ -55,22 +55,42 @@ const { items, locale } = Astro.props;
     display: flex;
     align-items: center;
     gap: 0.25rem;
+    min-width: 0;
+  }
+  .breadcrumbs li:last-child {
+    flex: 1 1 auto;
   }
   .breadcrumbs li + li::before {
     content: '/';
     color: #d4d4d8;
     margin-right: 0.25rem;
+    flex-shrink: 0;
   }
   .breadcrumbs a {
     color: #dc2626;
     text-decoration: none;
     transition: color 0.2s ease;
+    white-space: nowrap;
   }
   .breadcrumbs a:hover {
     color: #991919;
     text-decoration: underline;
   }
+  /* The current page is a long post title — truncate it to one line on
+     mobile instead of letting the trail wrap to 3 lines. */
   .breadcrumbs span[aria-current='page'] {
     color: #52525b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  @media (min-width: 640px) {
+    .breadcrumbs {
+      font-size: 0.85rem;
+    }
+    .breadcrumbs span[aria-current='page'] {
+      white-space: normal;
+    }
   }
 </style>

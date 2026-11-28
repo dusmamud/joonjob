@@ -25,6 +25,11 @@
     @apply bg-page font-sans text-ink antialiased;
   }
 
+  /* Breathing room between the sticky header and the first content. */
+  main {
+    padding-top: 1rem;
+  }
+
   /* Assamese pages load Noto Sans Bengali in <head>; use it here. */
   html[lang="as"] body {
     font-family: "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -118,7 +123,139 @@
     @apply bg-zinc-100 text-zinc-600;
   }
 
-  /* Buttons — subtle lift on hover, press feedback on tap/click. */
+  /* Loading skeleton bars (search page) — visible shimmer while the
+     Pagefind index loads. */
+  .skeleton {
+    @apply rounded bg-zinc-200;
+    background-image: linear-gradient(
+      90deg,
+      #e4e4e7 25%,
+      #f4f4f5 50%,
+      #e4e4e7 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease infinite;
+  }
+
+  @keyframes skeleton-shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  /* Search form + results — these live in global.css (NOT in
+     SearchBox.astro) because the result rows are created by JavaScript at
+     runtime and Astro's scoped styles never match JS-injected nodes.
+     Form: bordered input + red button; mobile stacked, 48px targets,
+     16px font (no iOS auto-zoom). Results: clean separated rows with
+     2-line-clamped excerpts; Pagefind's <mark> gets a soft red tint,
+     not the default yellow. */
+  .search-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .search-box {
+      flex-direction: row;
+    }
+  }
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid #d4d4d8;
+    border-radius: 0.5rem;
+    background: #fff;
+    font-size: 1rem;
+    color: #111111;
+  }
+  .search-box input:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 1px;
+    border-color: #dc2626;
+  }
+  .search-box button {
+    min-height: 3rem;
+    padding: 0.7rem 1.5rem;
+    border: none;
+    border-radius: 0.5rem;
+    background: #dc2626;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform 0.15s ease;
+  }
+  .search-box button:hover {
+    background: #991919;
+  }
+  .search-box button:active {
+    transform: scale(0.98);
+  }
+  .search-results .search-count {
+    font-weight: 700;
+    color: #111111;
+    margin: 0 0 0.5rem;
+  }
+  .search-results ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+  .search-results li {
+    padding: 0.9rem 1rem;
+  }
+  .search-results li + li {
+    border-top: 1px solid #e4e4e7;
+  }
+  .search-results li > a {
+    font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.4;
+    color: #111111;
+    text-decoration: none;
+  }
+  .search-results li > a:hover {
+    color: #dc2626;
+    text-decoration: underline;
+  }
+  .search-results time {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    color: #71717a;
+  }
+  .search-results .search-excerpt {
+    margin: 0.35rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #52525b;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .search-results mark {
+    background: #fee2e2;
+    color: #991919;
+    padding: 0 0.15rem;
+    border-radius: 0.2rem;
+  }
+  .search-results > p:not(.search-count) {
+    color: #52525b;
+  }
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-white no-underline transition-all duration-200 hover:-translate-y-px hover:bg-brand-dark hover:text-white hover:shadow-md active:translate-y-0 active:scale-[0.98];
   }
@@ -148,6 +285,39 @@
 
   .summary-table td {
     @apply border border-line px-3 py-2.5;
+  }
+
+  /* On phones, stack each summary row — label above value — instead of
+     squeezing values into a narrow column next to a 40%-wide <th>. */
+  @media (max-width: 639px) {
+    .summary-table,
+    .summary-table tbody,
+    .summary-table tr,
+    .summary-table th,
+    .summary-table td {
+      display: block;
+      width: auto;
+    }
+    .summary-table tr {
+      padding: 0.6rem 0.9rem;
+    }
+    .summary-table tr + tr {
+      border-top: 1px solid var(--color-line);
+    }
+    .summary-table th {
+      border: none;
+      background: transparent;
+      padding: 0 0 0.15rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #71717a;
+    }
+    .summary-table td {
+      border: none;
+      padding: 0;
+    }
   }
 
   .summary-table td a {

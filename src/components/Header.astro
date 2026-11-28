@@ -46,7 +46,7 @@ const languages: Array<{ locale: Locale; label: string }> = [
         >
         <span class="leading-tight">
           <span class="block text-xl font-black tracking-tight text-ink-black">JoonJob</span>
-          <span class="block text-[11px] font-medium text-zinc-500 sm:text-xs">
+          <span class="block text-[11px] font-medium text-zinc-500 sm:text-xs hidden sm:block">
             {t(locale, 'site.tagline')}
           </span>
         </span>
@@ -83,7 +83,7 @@ const languages: Array<{ locale: Locale; label: string }> = [
         <button
           id="menu-toggle"
           type="button"
-          class="flex h-9 w-9 items-center justify-center rounded-md border border-line text-ink transition-colors duration-200 hover:border-brand hover:text-brand lg:hidden"
+          class="flex h-9 w-9 items-center justify-center rounded-md border border-line text-ink transition-colors duration-200 hover:border-brand hover:text-brand md:hidden"
           aria-label="Menu"
           aria-expanded="false"
           aria-controls="mobile-menu"
@@ -94,8 +94,9 @@ const languages: Array<{ locale: Locale; label: string }> = [
     </div>
   </div>
 
-  <!-- Red nav bar (desktop) -->
-  <nav class="hidden bg-brand lg:block" aria-label="Main">
+  <!-- Red nav bar (desktop) — from md (768px): tablets have room for it,
+       so only phones get the hamburger. -->
+  <nav class="hidden bg-brand md:block" aria-label="Main">
     <div class="wrap flex items-center gap-1">
       {
         navItems.map((item) => (
@@ -116,7 +117,7 @@ const languages: Array<{ locale: Locale; label: string }> = [
        language links remain usable. -->
   <div
     id="mobile-menu"
-    class="invisible fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] translate-x-full flex-col bg-white shadow-xl transition-all duration-300 ease-out lg:hidden"
+    class="invisible fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] translate-x-full flex-col bg-white shadow-xl transition-all duration-300 ease-out md:hidden"
     role="dialog"
     aria-label="Menu"
   >
@@ -162,7 +163,7 @@ const languages: Array<{ locale: Locale; label: string }> = [
   </div>
   <div
     id="menu-backdrop"
-    class="pointer-events-none fixed inset-0 z-40 bg-black/50 opacity-0 transition-opacity duration-300 lg:hidden"
+    class="pointer-events-none fixed inset-0 z-40 bg-black/50 opacity-0 transition-opacity duration-300 md:hidden"
   ></div>
 </header>
 

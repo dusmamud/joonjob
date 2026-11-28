@@ -69,6 +69,27 @@ const { links, locale } = Astro.props;
     border-bottom: 1px solid #e4e4e7;
     vertical-align: top;
   }
+  /* On phones, stack the note under the link instead of squeezing the
+     link title into a narrow column next to it. */
+  @media (max-width: 639px) {
+    .important-links td {
+      display: block;
+      border-bottom: none;
+      padding: 0.6rem 0.9rem 0;
+    }
+    .important-links td:last-child {
+      padding: 0 0.9rem 0.6rem;
+      font-size: 0.85rem;
+      color: #71717a;
+    }
+    .important-links tr {
+      display: block;
+      border-bottom: 1px solid #e4e4e7;
+    }
+    .important-links tr:last-child {
+      border-bottom: none;
+    }
+  }
   .important-links tr:last-child td {
     border-bottom: none;
   }

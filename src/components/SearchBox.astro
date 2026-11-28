@@ -33,6 +33,8 @@ const t = labels[locale] ?? labels.en;
 </form>
 <div class="search-results" data-search-results aria-live="polite"></div>
 
+
+
 <script define:vars={{ searchPath, noQuery: t.noQuery, notBuilt: t.notBuilt, noResults: t.noResults, resultsFor: t.resultsFor }}>
   (function () {
     var form = document.querySelector('[data-search-form]');
@@ -62,12 +64,12 @@ const t = labels[locale] ?? labels.en;
         return;
       }
       return Promise.all(search.results.slice(0, 20).map(function (r) { return r.data(); })).then(function (items) {
-        var html = '<p>' + resultsFor + ' "' + esc(q) + '" — ' + items.length + '</p><ul>';
+        var html = '<p class="search-count">' + resultsFor + ' "' + esc(q) + '" — ' + items.length + '</p><ul>';
         items.forEach(function (item) {
           var meta = (item && item.meta) || {};
           var date = meta.date ? ' <time>' + esc(meta.date) + '</time>' : '';
           html += '<li><a href="' + esc(item.url) + '">' + esc(meta.title || item.url) + '</a>' + date +
-            (item.excerpt ? '<p>' + item.excerpt + '</p>' : '') + '</li>';
+            (item.excerpt ? '<p class="search-excerpt">' + item.excerpt + '</p>' : '') + '</li>';
         });
         box.innerHTML = html + '</ul>';
       });

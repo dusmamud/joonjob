@@ -20,8 +20,14 @@ const PAGES = [
   ['detail-admit', '/demo-field-assistant-admit-card-2026/'],
   ['detail-result', '/demo-field-assistant-result-2026/'],
   ['search', '/search/?q=demo'],
+  ['search-hi', '/hi/search/?q=demo'],
+  ['search-as', '/as/search/?q=demo'],
   ['submit-job', '/submit-job/'],
   ['about', '/about/'],
+  ['contact', '/contact/'],
+  ['privacy', '/privacy-policy/'],
+  ['disclaimer', '/disclaimer/'],
+  ['category-admit', '/category/admit-card/'],
 ];
 
 const exe = path.join(homedir(), '.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');

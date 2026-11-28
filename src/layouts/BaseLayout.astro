@@ -74,7 +74,7 @@ const enAlternate = alternates.find((a) => a.locale === 'en');
     <Header locale={locale} currentPath={Astro.url.pathname} />
     <!-- data-pagefind-body scopes the search index to page content, so
          header/nav/footer words don't pollute every result. -->
-    <main data-pagefind-body>
+    <main data-pagefind-body class="wrap">
       <slot />
     </main>
     <Footer locale={locale} />

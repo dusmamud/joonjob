@@ -49,9 +49,11 @@
 }
 
 @layer components {
-  /* Page container */
+  /* Page container — used by <main> (BaseLayout) AND by Header/Footer
+     inner rows, so every page edge aligns exactly with the header and
+     footer. 16px gutters on phones, 24px from sm up. */
   .wrap {
-    @apply mx-auto w-full max-w-6xl px-4;
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
   }
 
   /* Red section bar + white title + white "View all" pill (signature pattern) */
@@ -366,8 +368,15 @@
     @apply text-brand;
   }
 
+  /* Prose tables scroll INTERNALLY on narrow screens instead of pushing
+     the whole document wider. A table's natural min-width (e.g. a 4-column
+     exam-pattern table ≈355px) exceeds the 328px content column at 360px
+     once <main> has its 16px gutters — without this the page gets
+     document-level horizontal overflow (measured scrollWidth 371 at 360px
+     on the demo job detail page). display:block + overflow-x:auto is the
+     standard pattern; cell borders/th/td keep their own styles. */
   .prose table {
-    @apply my-4 w-full border-collapse text-sm;
+    @apply my-4 block w-full overflow-x-auto border-collapse text-sm;
   }
 
   .prose th {

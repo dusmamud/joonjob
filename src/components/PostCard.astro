@@ -14,6 +14,9 @@
  *
  * Cover: 16:9 via Astro <Image> (WebP, lazy) when the post has one, else a
  * red placeholder block with the "J" mark (same mark as the header).
+ * `media` (default true) hides the whole cover block — the homepage passes
+ * false for clean text-only cards (round 3: user does not want thumbnails
+ * on the homepage). Category listings and Related keep media.
  * Reveal: class="reveal" + optional index-based stagger delay.
  */
 import { Image } from 'astro:assets';
@@ -28,9 +31,11 @@ interface Props {
   locale: Locale;
   /** Position in the grid — used for the reveal stagger (capped at 300ms). */
   index?: number;
+  /** Show the 16:9 cover media. Homepage passes false (text-only cards). */
+  media?: boolean;
 }
 
-const { post, locale, index = 0 } = Astro.props;
+const { post, locale, index = 0, media = true } = Astro.props;
 const slug = getSlug(post);
 const href = getRelativeLocaleUrl(locale, `/${slug}/`);
 const delay = Math.min(index * 60, 300);
@@ -45,24 +50,28 @@ const delay = Math.min(index * 60, 300);
   data-lastdate={toISODate(post.data.lastDate) ?? ''}
   data-published={toISODate(post.data.publishedAt) ?? ''}
 >
-  <a class="post-card__media" href={href} aria-label={post.data.title}>
-    {
-      post.data.cover ? (
-        <Image
-          src={post.data.cover}
-          alt=""
-          width={640}
-          height={360}
-          format="webp"
-          loading="lazy"
-        />
-      ) : (
-        <span class="post-card__placeholder" aria-hidden="true">
-          J
-        </span>
-      )
-    }
-  </a>
+  {
+    media && (
+      <a class="post-card__media" href={href} aria-label={post.data.title}>
+        {
+          post.data.cover ? (
+            <Image
+              src={post.data.cover}
+              alt=""
+              width={640}
+              height={360}
+              format="webp"
+              loading="lazy"
+            />
+          ) : (
+            <span class="post-card__placeholder" aria-hidden="true">
+              J
+            </span>
+          )
+        }
+      </a>
+    )
+  }
   <div class="post-card-body">
     <div class="post-meta">
       <a

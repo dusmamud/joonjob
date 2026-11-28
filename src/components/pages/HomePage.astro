@@ -2,9 +2,11 @@
 /**
  * HomePage — shared homepage template for all 3 locales.
  * Sections in JobAssam order:
- *  1. Latest Updates — featured published posts, 12, plain link list + H1
- *  2. Job Updates — category `job`, 12, PostCard grid
- *  3. Exam Results — category `results`, 12, PostCard grid
+ *  1. Latest Updates — featured published posts, 12, plain link list + H1.
+ *     Rows are title-only (round 3: user asked to remove the dates).
+ *  2. Job Updates — category `job`, 12, PostCard grid, TEXT-ONLY cards
+ *     (media={false} — round 3: no thumbnails on the homepage).
+ *  3. Exam Results — category `results`, 12, PostCard grid, TEXT-ONLY cards.
  * Each section uses Track A's global red section bar (.section-bar) +
  * white "View all" pill (.view-all). Below: a short About blurb
  * (Track A's footer.about string — already translated in all 3 locales).
@@ -21,7 +23,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../PostCard.astro';
 import Reveal from '../Reveal.astro';
 import { websiteJsonLd } from '../../lib/jsonld';
-import { formatDate, type Locale } from '../../lib/dates';
+import { type Locale } from '../../lib/dates';
 import { buildAlternates, getSlug, SITE_URL, type Post } from '../../lib/posts';
 import { ui } from '../../lib/ui-strings';
 import { t } from '../../i18n';
@@ -99,10 +101,7 @@ const jsonLd = [
           {latest.map((post) => (
             <li>
               <a href={getRelativeLocaleUrl(locale, `/${getSlug(post)}/`)}>
-                <span>{post.data.title}</span>
-                <time datetime={post.data.publishedAt.toISOString()}>
-                  {formatDate(post.data.publishedAt, locale)}
-                </time>
+                {post.data.title}
               </a>
             </li>
           ))}
@@ -125,7 +124,7 @@ const jsonLd = [
       ) : (
         <div class="post-grid">
           {jobs.map((post, i) => (
-            <PostCard post={post} locale={locale} index={i} />
+            <PostCard post={post} locale={locale} index={i} media={false} />
           ))}
         </div>
       )
@@ -149,7 +148,7 @@ const jsonLd = [
       ) : (
         <div class="post-grid">
           {results.map((post, i) => (
-            <PostCard post={post} locale={locale} index={i} />
+            <PostCard post={post} locale={locale} index={i} media={false} />
           ))}
         </div>
       )
@@ -178,18 +177,8 @@ const jsonLd = [
     font-size: 1.15rem;
     line-height: 1.3;
   }
-  /* Global .update-list styles the <a> rows; keep the date pushed right. */
-  .update-list a {
-    justify-content: space-between;
-    align-items: baseline;
-  }
-  .update-list time {
-    flex-shrink: 0;
-    font-size: 0.8rem;
-    color: #71717a;
-    white-space: nowrap;
-    margin-left: 1rem;
-  }
+  /* Latest Updates rows are title-only now (round 3: dates removed) —
+     the global .update-list <a> rules are all they need. */
   .empty {
     color: #71717a;
     background: #fff;

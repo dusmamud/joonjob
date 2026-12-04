@@ -11,6 +11,15 @@
   --color-ink: #52525b;
   --color-ink-black: #111111;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Motion tokens (afd-motion §2): durations + easings come from here,
+     never literals. Durations: fast 150 / base 200 / med 300 / slow 550. */
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-med: 300ms;
+  --dur-slow: 550ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @layer base {
@@ -18,6 +27,9 @@
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
+      /* Anchor jumps (incl. the skip link) must clear the sticky header
+         (112px desktop / 68px mobile) so focused content is never covered. */
+      scroll-padding-top: 7.5rem;
     }
   }
 
@@ -49,6 +61,27 @@
 }
 
 @layer components {
+  /* Skip link (afd-ui-review §3.1): keyboard users jump past the header.
+     Visually hidden until focused. */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #991919;
+    font-weight: 700;
+    text-decoration: none;
+    transition: top var(--dur-fast) var(--ease-out);
+  }
+  .skip-link:focus-visible {
+    top: 0.75rem;
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+  }
+
   /* Page container — used by <main> (BaseLayout) AND by Header/Footer
      inner rows, so every page edge aligns exactly with the header and
      footer. 16px gutters on phones, 24px from sm up. */
@@ -56,9 +89,16 @@
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
   }
 
-  /* Red section bar + white title + white "View all" pill (signature pattern) */
+  /* Red section bar + white title + white "View all" pill (signature pattern).
+     The bar joins the list below it: square bottom corners, list carries
+     only the bottom rounding (see .update-list). A grid below a bar gets
+     a 12px gap instead. */
   .section-bar {
-    @apply flex items-center justify-between gap-3 bg-brand px-4 py-2.5;
+    @apply flex items-center justify-between gap-3 bg-brand px-4 py-3;
+  }
+
+  .section-bar + .post-grid {
+    margin-top: 0.75rem;
   }
 
   .section-bar h2,
@@ -67,16 +107,21 @@
   }
 
   .view-all {
-    @apply shrink-0 rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand no-underline transition-all duration-200 hover:bg-brand-light hover:shadow-sm active:scale-95;
+    @apply shrink-0 rounded-full bg-white px-3 py-2 text-xs font-semibold text-brand no-underline transition-[background-color,box-shadow,transform] duration-200 hover:bg-brand-light hover:shadow-sm active:scale-95;
   }
 
-  /* Post cards (3/2/1-column grid, 16:9 thumbnails) */
+  /* Post cards (3/2/1-column grid, 16:9 thumbnails).
+     Flex column: the body grows so cards in a row share one height, and
+     the deadline (margin-top:auto in PostCard) pins to the bottom instead
+     of floating mid-card. Title clamps to 2 lines so a 3-line title no
+     longer stretches its whole row. Named transitions only (afd-motion §2),
+     never transition-all. */
   .post-grid {
     @apply grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3;
   }
 
   .post-card {
-    @apply overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md;
+    @apply flex flex-col overflow-hidden rounded-lg border border-line bg-white shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:shadow-md;
   }
 
   .post-card img {
@@ -84,11 +129,11 @@
   }
 
   .post-card-body {
-    @apply p-3 sm:p-4;
+    @apply flex flex-1 flex-col p-3 sm:p-4;
   }
 
   .post-card h3 {
-    @apply m-0 text-sm leading-snug font-semibold text-ink-black sm:text-base;
+    @apply m-0 text-sm leading-snug font-semibold text-ink-black line-clamp-2 sm:text-base;
   }
 
   .post-card h3 a {
@@ -99,18 +144,20 @@
     @apply mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500;
   }
 
-  /* Latest-updates plain link list */
+  /* Latest-updates plain link list — joins the red section bar above it,
+     so only the bottom corners are rounded and there is no top border
+     doubling the seam. Rows are 44px tall on desktop (12px padding). */
   .update-list {
-    @apply divide-y divide-line rounded-lg border border-line bg-white;
+    @apply divide-y divide-line rounded-b-lg border border-t-0 border-line bg-white;
   }
 
   .update-list a {
-    @apply flex items-start gap-2 px-4 py-2.5 text-sm text-ink-black no-underline transition-colors duration-200 hover:bg-brand-light hover:text-brand-dark;
+    @apply flex items-start gap-2 px-4 py-3 text-sm text-ink-black no-underline transition-colors duration-200 hover:bg-brand-light hover:text-brand-dark;
   }
 
   /* Badges */
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold;
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold;
   }
 
   .badge-red {
@@ -170,7 +217,7 @@
     flex: 1;
     min-width: 0;
     min-height: 3rem;
-    padding: 0.7rem 1rem;
+    padding: 0.75rem 1rem;
     border: 1px solid #d4d4d8;
     border-radius: 0.5rem;
     background: #fff;
@@ -184,7 +231,7 @@
   }
   .search-box button {
     min-height: 3rem;
-    padding: 0.7rem 1.5rem;
+    padding: 0.75rem 1.5rem;
     border: none;
     border-radius: 0.5rem;
     background: #dc2626;
@@ -193,7 +240,7 @@
     font-weight: 700;
     cursor: pointer;
     transition:
-      background-color 0.2s ease,
+      background-color var(--dur-base) ease,
       transform 0.15s ease;
   }
   .search-box button:hover {
@@ -217,7 +264,7 @@
     overflow: hidden;
   }
   .search-results li {
-    padding: 0.9rem 1rem;
+    padding: 1rem;
   }
   .search-results li + li {
     border-top: 1px solid #e4e4e7;
@@ -235,12 +282,12 @@
   }
   .search-results time {
     display: block;
-    margin-top: 0.2rem;
+    margin-top: 0.25rem;
     font-size: 0.8rem;
     color: #71717a;
   }
   .search-results .search-excerpt {
-    margin: 0.35rem 0 0;
+    margin: 0.5rem 0 0;
     font-size: 0.88rem;
     line-height: 1.55;
     color: #52525b;
@@ -259,16 +306,16 @@
     color: #52525b;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-white no-underline transition-all duration-200 hover:-translate-y-px hover:bg-brand-dark hover:text-white hover:shadow-md active:translate-y-0 active:scale-[0.98];
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand px-5 py-3 text-sm font-bold text-white no-underline transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-px hover:bg-brand-dark hover:text-white hover:shadow-md active:translate-y-0 active:scale-[0.98];
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line bg-white px-5 py-2.5 text-sm font-bold text-ink-black no-underline transition-all duration-200 hover:-translate-y-px hover:border-brand hover:text-brand hover:shadow-sm active:translate-y-0 active:scale-[0.98];
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-line bg-white px-5 py-3 text-sm font-bold text-ink-black no-underline transition-[transform,background-color,border-color,color,box-shadow] duration-200 hover:-translate-y-px hover:border-brand hover:text-brand hover:shadow-sm active:translate-y-0 active:scale-[0.98];
   }
 
   /* Filter chips (used by listing pages) — smooth state transitions. */
   .filter-chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-ink no-underline transition-all duration-200 hover:border-brand hover:text-brand active:scale-95;
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink no-underline transition-[border-color,color,background-color,transform] duration-200 hover:border-brand hover:text-brand active:scale-95;
   }
 
   .filter-chip[aria-pressed="true"],
@@ -282,11 +329,11 @@
   }
 
   .summary-table th {
-    @apply w-2/5 border border-line bg-zinc-50 px-3 py-2.5 text-left font-semibold text-ink-black sm:w-1/3;
+    @apply w-2/5 border border-line bg-zinc-50 px-3 py-3 text-left font-semibold text-ink-black sm:w-1/3;
   }
 
   .summary-table td {
-    @apply border border-line px-3 py-2.5;
+    @apply border border-line px-3 py-3;
   }
 
   /* On phones, stack each summary row — label above value — instead of
@@ -301,7 +348,7 @@
       width: auto;
     }
     .summary-table tr {
-      padding: 0.6rem 0.9rem;
+      padding: 0.75rem 1rem;
     }
     .summary-table tr + tr {
       border-top: 1px solid var(--color-line);
@@ -309,7 +356,7 @@
     .summary-table th {
       border: none;
       background: transparent;
-      padding: 0 0 0.15rem;
+      padding: 0 0 0.25rem;
       font-size: 0.72rem;
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -335,9 +382,18 @@
     @apply overflow-x-auto;
   }
 
-  /* Markdoc body prose — clean, readable, responsive */
+  /* Markdoc body prose — clean, readable, responsive.
+     Body text caps at 70ch (afd-design-direction §4): at the 1152px
+     container a paragraph ran ~130 chars/line. Headings and tables keep
+     the full width; only running text narrows. */
   .prose {
     @apply text-base leading-7 text-ink;
+  }
+
+  .prose p,
+  .prose ul,
+  .prose ol {
+    max-width: 70ch;
   }
 
   .prose h2 {
@@ -435,8 +491,8 @@
     opacity: 0;
     transform: translateY(14px);
     transition:
-      opacity 0.55s ease,
-      transform 0.55s ease;
+      opacity var(--dur-slow) var(--ease-out),
+      transform var(--dur-slow) var(--ease-out);
     transition-delay: var(--reveal-delay, 0ms);
   }
 

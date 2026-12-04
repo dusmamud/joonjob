@@ -40,10 +40,14 @@ const languages: Array<{ locale: Locale; label: string }> = [
         href={getRelativeLocaleUrl(locale, '/')}
         class="flex items-center gap-2.5 no-underline"
       >
-        <span
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand text-2xl font-black text-white"
-          aria-hidden="true">J</span
-        >
+        <img
+          src="/logo.svg"
+          alt=""
+          width="40"
+          height="40"
+          class="h-10 w-10 shrink-0"
+          aria-hidden="true"
+        />
         <span class="leading-tight">
           <span class="block text-xl font-black tracking-tight text-ink-black">JoonJob</span>
           <span class="block text-[11px] font-medium text-zinc-500 sm:text-xs hidden sm:block">
